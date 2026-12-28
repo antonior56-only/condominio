@@ -3,7 +3,7 @@
  * Per notificare a tutti i condòmini una nuova versione su GitHub Pages,
  * incrementa semplicemente APP_VERSION ad ogni aggiornamento pubblicato.
  */
-const APP_VERSION = "2026.12.28-v8";
+const APP_VERSION = "2026.12.28-v9";
 const CACHE_NAME = `condocheck-cache-${APP_VERSION}`;
 
 const CORE_ASSETS = [
@@ -52,10 +52,10 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
 
   const url = new URL(req.url);
-  // Per i file locali dell'app: Network-First con fallback a Cache (sempre freschi online, funzionanti offline)
+  // Per i file locali dell'app: Network-First (bypassando la cache HTTP di GitHub Pages) con fallback a Cache offline
   if (url.origin === self.location.origin) {
     event.respondWith(
-      fetch(req)
+      fetch(new Request(req, { cache: "no-cache" }))
         .then((res) => {
           if (res && res.status === 200 && res.type === "basic") {
             const copy = res.clone();

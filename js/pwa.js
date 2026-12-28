@@ -95,9 +95,10 @@
 
     btnUpdateLater?.addEventListener("click", hideUpdateBanner);
 
-    // Registrazione Service Worker (solo su http/https, non file://)
+    // Registrazione Service Worker (updateViaCache: 'none' evita la cache HTTP 10 min di GitHub Pages)
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
-      navigator.serviceWorker.register("./sw.js").then((reg) => {
+      navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then((reg) => {
+        reg.update().catch(() => {});
         // Se c'è già un nuovo SW in attesa al caricamento
         if (reg.waiting && navigator.serviceWorker.controller) {
           showUpdateBanner(reg.waiting);
@@ -111,6 +112,21 @@
               showUpdateBanner(newWorker);
             }
           });
+        });
+
+        // Pulsante manuale "Verifica aggiornamenti" nel footer
+        document.getElementById("btn-force-refresh")?.addEventListener("click", async (ev) => {
+          ev.preventDefault();
+          try {
+            await reg.update();
+            if (reg.waiting) {
+              reg.waiting.postMessage({ type: "SKIP_WAITING" });
+              return;
+            }
+            const keys = await caches.keys();
+            await Promise.all(keys.map((k) => caches.delete(k)));
+          } catch (_) {}
+          window.location.reload();
         });
 
         // Controllo periodico aggiornamenti (ogni 30 minuti e al rientro sulla tab)
