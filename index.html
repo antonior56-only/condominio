@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="CondoCheck" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <title>CondoCheck — Condominio TERMINAL (Nonantola)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" defer></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">T</div>
+        <div>
+          <h1 id="brand-title">Condominio TERMINAL</h1>
+          <div class="brand-sub" id="brand-sub">Via Martin L. King 44-46, Nonantola (MO) · Studio Logica 2</div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="control-group">
+          <label for="select-esercizio">Esercizio:</label>
+          <select id="select-esercizio"></select>
+        </div>
+
+        <div class="control-group">
+          <label for="select-unita">La mia Unità:</label>
+          <select id="select-unita"></select>
+        </div>
+
+        <button type="button" id="btn-privacy-lock" class="btn-lock" title="Sblocca i nominativi e l'IBAN completo con la password condominiale">
+          🔒 Area Condòmini
+        </button>
+
+        <button type="button" id="btn-open-guida" class="btn-lock" title="Apri la Guida all'uso">
+          ❓ Guida
+        </button>
+
+        <button type="button" id="btn-install-pwa" class="btn-install-pwa" title="Installa CondoCheck sul tuo dispositivo">
+          📲 Installa App
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav-bar">
+    <div class="nav-inner" role="tablist">
+      <button class="nav-tab active" data-tab="panoramica" role="tab">Panoramica &amp; Cassa</button>
+      <button class="nav-tab" data-tab="verifica" role="tab">
+        Verifica Riparto <span id="nav-audit-badge" class="badge-count badge-ok">OK</span>
+      </button>
+      <button class="nav-tab" data-tab="spese" role="tab">Spese &amp; Movimenti</button>
+      <button class="nav-tab" data-tab="scadenzario" role="tab">
+        Scadenzario &amp; Impianti <span id="nav-scad-badge" class="badge-count badge-info">0</span>
+      </button>
+      <button class="nav-tab" data-tab="simulatore" role="tab">Simulatore &amp; Quorum</button>
+      <button class="nav-tab" data-tab="storico" role="tab">Storico &amp; Analisi</button>
+      <button class="nav-tab" data-tab="contatti" role="tab">Contatti Amministratore</button>
+      <button class="nav-tab" data-tab="gestione" role="tab">+ Aggiungi Storico</button>
+      <button class="nav-tab" data-tab="guida" role="tab">Guida all'uso</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section id="tab-panoramica" class="tab-panel active"></section>
+    <section id="tab-verifica" class="tab-panel"></section>
+    <section id="tab-spese" class="tab-panel"></section>
+    <section id="tab-scadenzario" class="tab-panel"></section>
+    <section id="tab-simulatore" class="tab-panel"></section>
+    <section id="tab-storico" class="tab-panel"></section>
+    <section id="tab-contatti" class="tab-panel"></section>
+    <section id="tab-gestione" class="tab-panel"></section>
+    <section id="tab-guida" class="tab-panel"></section>
+  </main>
+
+  <footer class="app-footer">
+    <div>CondoCheck — Strumento di lettura, verifica e analisi storica per il Condominio TERMINAL (C.F. 94081220363).</div>
+    <div>Build pubblica GDPR anonimizzata · Nominativi cifrati AES-256 lato client</div>
+  </footer>
+
+  <!-- Modale Password Area Condòmini -->
+  <div id="modal-unlock" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-unlock-title">
+    <div class="modal-box">
+      <h3 id="modal-unlock-title">🔒 Sblocca Area Condòmini</h3>
+      <p>Per tutelare la privacy (GDPR) su GitHub Pages, i nominativi e l'IBAN completo sono cifrati. Inserisci la password del condominio per visualizzarli in questa sessione.</p>
+      <form id="form-unlock">
+        <div class="field" style="margin-bottom:12px">
+          <label for="input-unlock-pass">Password condominiale</label>
+          <input type="password" id="input-unlock-pass" class="input" placeholder="Inserisci password..." autocomplete="current-password" required />
+        </div>
+        <div id="unlock-error" class="text-err" style="font-size:12.5px;margin-bottom:10px;min-height:18px"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px">
+          <button type="button" id="btn-unlock-cancel" class="btn">Annulla</button>
+          <button type="submit" class="btn btn-primary">Sblocca</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale Istruzioni Installazione iOS Safari -->
+  <div id="modal-ios-install" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-ios-title">
+    <div class="modal-box">
+      <h3 id="modal-ios-title">📲 Installa CondoCheck su iPhone / iPad</h3>
+      <p>Su Safari iOS l'installazione avviene in 2 tocchi:</p>
+      <ol style="font-size:13px;color:var(--text-muted);padding-left:18px;margin:0 0 16px;line-height:1.7">
+        <li>Tocca il pulsante <strong>Condividi</strong> (icona quadrato con freccia in alto) nella barra di Safari.</li>
+        <li>Scorri e seleziona <strong>"Aggiungi alla schermata Home"</strong>, poi tocca <strong>Aggiungi</strong>.</li>
+      </ol>
+      <div style="display:flex;justify-content:flex-end">
+        <button type="button" id="btn-ios-close" class="btn btn-primary">Ho capito</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Banner Avviso Nuova Versione PWA -->
+  <div id="pwa-update-banner" class="pwa-update-banner" role="alert">
+    <div class="pwa-upd-text">
+      <strong>Nuova versione disponibile!</strong> Aggiorna per caricare i dati e le funzionalità più recenti.
+    </div>
+    <div class="pwa-upd-actions">
+      <button type="button" id="btn-pwa-update-later" class="btn btn-sm" style="background:transparent;color:#cbd5e1;border-color:#475569">Più tardi</button>
+      <button type="button" id="btn-pwa-update-now" class="btn btn-primary btn-sm">Aggiorna ora</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="data/initial-data.js"></script>
+  <script src="js/crypto.js"></script>
+  <script src="js/audit.js"></script>
+  <script src="js/pdf-import.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/pwa.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
