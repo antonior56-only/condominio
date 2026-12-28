@@ -228,11 +228,20 @@
     const selUn = document.getElementById("select-unita");
     const allLabel = state.civico === "ALL" ? "Tutte (Condominio)" : `Tutte (Civ. ${state.civico})`;
     const opts = [`<option value="ALL" ${state.unitaId === "ALL" ? "selected" : ""}>${esc(allLabel)}</option>`];
+    function shortSurname(fullName) {
+      if (!fullName) return "";
+      const parts = fullName.trim().split(/\s+/);
+      if (parts.length >= 2 && /^(DE|DEL|DELLA|DI|DA|LA|LO)$/i.test(parts[0])) {
+        return `${parts[0]} ${parts[1]}`;
+      }
+      return parts[0];
+    }
+
     unitsVisible.forEach(u => {
       const propName = displayName(u.id, "P", u.proprietario);
       const inqName = u.inquilino ? displayName(u.id, "I", u.inquilino) : null;
-      const shortProp = propName.split(" ")[0];
-      const shortInq = inqName ? inqName.split(" ")[0] : null;
+      const shortProp = shortSurname(propName);
+      const shortInq = inqName ? shortSurname(inqName) : null;
       const label = unlockedData
         ? `U.${u.codice} — ${shortProp}${shortInq ? ` / ${shortInq}` : ""}`
         : `Unità ${u.codice} (Civ.${u.civico}${u.inquilino ? " P/I" : ""})`;
