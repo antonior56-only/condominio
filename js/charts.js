@@ -16,16 +16,32 @@ window.CondoCharts = (function () {
     "#e11d48", "#0284c7", "#16a34a", "#64748b"
   ];
 
-  function getUnitMultiplier(data, unitaId, tabellaId) {
-    if (!unitaId || unitaId === "ALL" || !data) return 1;
-    const u = (data.unita || []).find(x => x.id === unitaId);
-    const t = (data.tabelle || []).find(x => x.id === tabellaId);
-    if (!u || !t) return 0;
-    const mill = (u.millesimi && u.millesimi[tabellaId]) || 0;
-    return t.base > 0 ? mill / t.base : 0;
+  function getScopeMultiplier(data, esercizio, unitaId, civico, tabellaId) {
+    if (!data) return 1;
+    const isAllUnits = !unitaId || unitaId === "ALL";
+    const isAllCiv = !civico || civico === "ALL";
+    if (isAllUnits && isAllCiv) return 1;
+
+    const overrides = (esercizio && esercizio.millesimiOverride) || {};
+    function getMill(u) {
+      if (overrides[tabellaId] && overrides[tabellaId][u.id] !== undefined) {
+        return Number(overrides[tabellaId][u.id]);
+      }
+      return Number((u.millesimi && u.millesimi[tabellaId]) || 0);
+    }
+
+    const totalBase = (data.unita || []).reduce((acc, u) => acc + getMill(u), 0);
+    if (totalBase <= 0) return 0;
+
+    const targetUnits = !isAllUnits
+      ? (data.unita || []).filter(u => u.id === unitaId)
+      : (data.unita || []).filter(u => u.civico === civico);
+
+    const sumTarget = targetUnits.reduce((acc, u) => acc + getMill(u), 0);
+    return sumTarget / totalBase;
   }
 
-  function renderCategoryDoughnut(canvasId, esercizio, data, unitaId) {
+  function renderCategoryDoughnut(canvasId, esercizio, data, unitaId, civico) {
     if (!window.Chart) return;
     destroy(canvasId);
     const ctx = document.getElementById(canvasId);
@@ -33,7 +49,7 @@ window.CondoCharts = (function () {
 
     const isCons = esercizio.tipo === "consuntivo";
     const items = (esercizio.categorie || []).map(c => {
-      const mult = getUnitMultiplier(data, unitaId, c.tabellaId);
+      const mult = getScopeMultiplier(data, esercizio, unitaId, civico, c.tabellaId);
       const raw = isCons ? (c.consuntivo || 0) : (c.preventivo || 0);
       return {
         label: c.nome.replace(/^SPESE\s+(DI\s+)?/i, ""),
@@ -74,20 +90,20 @@ window.CondoCharts = (function () {
     });
   }
 
-  function renderPrevVsConsBar(canvasId, esercizio, data, unitaId) {
+  function renderPrevVsConsBar(canvasId, esercizio, data, unitaId, civico) {
     if (!window.Chart) return;
     destroy(canvasId);
     const ctx = document.getElementById(canvasId);
     if (!ctx) return;
 
     const cats = (esercizio.categorie || []).filter(c => {
-      const mult = getUnitMultiplier(data, unitaId, c.tabellaId);
+      const mult = getScopeMultiplier(data, esercizio, unitaId, civico, c.tabellaId);
       return mult > 0;
     });
     const labels = cats.map(c => c.nome.replace(/^SPESE\s+(DI\s+)?/i, "").replace("PROPRIETA'", "PROP."));
-    const prevVals = cats.map(c => Math.round((c.preventivo || 0) * getUnitMultiplier(data, unitaId, c.tabellaId) * 100) / 100);
+    const prevVals = cats.map(c => Math.round((c.preventivo || 0) * getScopeMultiplier(data, esercizio, unitaId, civico, c.tabellaId) * 100) / 100);
     const consVals = cats.map(c => c.consuntivo !== null && c.consuntivo !== undefined
-      ? Math.round(c.consuntivo * getUnitMultiplier(data, unitaId, c.tabellaId) * 100) / 100
+      ? Math.round(c.consuntivo * getScopeMultiplier(data, esercizio, unitaId, civico, c.tabellaId) * 100) / 100
       : null);
 
     const datasets = [
@@ -132,7 +148,7 @@ window.CondoCharts = (function () {
     });
   }
 
-  function renderStoricoTrend(canvasId, esercizi, selectedUnitId) {
+  function renderStoricoTrend(canvasId, esercizi, selectedUnitId, data, civico) {
     if (!window.Chart) return;
     destroy(canvasId);
     const ctx = document.getElementById(canvasId);
@@ -141,20 +157,40 @@ window.CondoCharts = (function () {
     const sorted = [...esercizi].sort((a, b) => a.anno.localeCompare(b.anno));
     const labels = sorted.map(e => `${e.anno} (${e.tipo === "consuntivo" ? "Cons." : "Prev."})`);
 
+    const civUnitIds = (data && civico && civico !== "ALL")
+      ? new Set((data.unita || []).filter(u => u.civico === civico).map(u => u.id))
+      : null;
+
     let prevData, consData, title;
     if (selectedUnitId && selectedUnitId !== "ALL") {
       title = `Spesa Unità ${selectedUnitId}`;
       prevData = sorted.map(e => {
         if (e.tipo === "preventivo") {
           const rows = (e.ripartoDichiarato || []).filter(r => r.unitaId === selectedUnitId);
-          return rows.reduce((a, r) => a + (r.totaleUnita || 0), 0);
+          return Math.round(rows.reduce((a, r) => a + (r.totaleUnita || 0), 0) * 100) / 100;
         }
         return null;
       });
       consData = sorted.map(e => {
         if (e.tipo === "consuntivo") {
           const rows = (e.ripartoDichiarato || []).filter(r => r.unitaId === selectedUnitId);
-          return rows.reduce((a, r) => a + (r.totaleUnita || 0), 0);
+          return Math.round(rows.reduce((a, r) => a + (r.totaleUnita || 0), 0) * 100) / 100;
+        }
+        return null;
+      });
+    } else if (civUnitIds) {
+      title = `Totale Civ. ${civico}`;
+      prevData = sorted.map(e => {
+        if (e.tipo === "preventivo") {
+          const rows = (e.ripartoDichiarato || []).filter(r => civUnitIds.has(r.unitaId));
+          return Math.round(rows.reduce((a, r) => a + (r.totaleUnita || 0), 0) * 100) / 100;
+        }
+        return null;
+      });
+      consData = sorted.map(e => {
+        if (e.tipo === "consuntivo") {
+          const rows = (e.ripartoDichiarato || []).filter(r => civUnitIds.has(r.unitaId));
+          return Math.round(rows.reduce((a, r) => a + (r.totaleUnita || 0), 0) * 100) / 100;
         }
         return null;
       });
@@ -206,7 +242,7 @@ window.CondoCharts = (function () {
     });
   }
 
-  function renderStoricoCategorie(canvasId, esercizi) {
+  function renderStoricoCategorie(canvasId, esercizi, data, civico) {
     if (!window.Chart) return;
     destroy(canvasId);
     const ctx = document.getElementById(canvasId);
@@ -226,16 +262,22 @@ window.CondoCharts = (function () {
       { id: "gest_civ46", label: "Gest. Civ. 46" },
       { id: "scala_civ44", label: "Scala Civ. 44" },
       { id: "scala_civ46", label: "Scala Civ. 46" }
-    ].filter(t => sorted.some(e => {
-      const cat = (e.categorie || []).find(c => c.tabellaId === t.id);
-      return cat && ((e.tipo === "consuntivo" ? (cat.consuntivo || 0) : (cat.preventivo || 0)) !== 0);
-    }));
+    ].filter(t => {
+      if (civico === "44" && t.id.includes("civ46")) return false;
+      if (civico === "46" && t.id.includes("civ44")) return false;
+      return sorted.some(e => {
+        const cat = (e.categorie || []).find(c => c.tabellaId === t.id);
+        return cat && ((e.tipo === "consuntivo" ? (cat.consuntivo || 0) : (cat.preventivo || 0)) !== 0);
+      });
+    });
 
     const datasets = allTabIds.map((t, idx) => ({
       label: t.label,
       data: sorted.map(e => {
+        const mult = getScopeMultiplier(data, e, "ALL", civico, t.id);
         const cats = (e.categorie || []).filter(c => c.tabellaId === t.id);
-        return cats.reduce((acc, cat) => acc + (e.tipo === "consuntivo" ? (cat.consuntivo || 0) : (cat.preventivo || 0)), 0);
+        const raw = cats.reduce((acc, cat) => acc + (e.tipo === "consuntivo" ? (cat.consuntivo || 0) : (cat.preventivo || 0)), 0);
+        return Math.round(raw * mult * 100) / 100;
       }),
       backgroundColor: PALETTE[idx % PALETTE.length],
       borderRadius: 4

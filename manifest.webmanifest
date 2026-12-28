@@ -1,6 +1,6 @@
 {
-  "name": "CondoCheck — Condominio TERMINAL",
-  "short_name": "CondoCheck",
+  "name": "Terminal",
+  "short_name": "Terminal",
   "description": "Lettura, verifica riparti, scadenzario, simulatore quorum e storico del Condominio TERMINAL (Nonantola).",
   "start_url": "./",
   "scope": "./",

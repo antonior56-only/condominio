@@ -7,12 +7,14 @@ Web App statica (zero-build, pronta per **GitHub Pages**) con **Build Pubblica A
 - Tutti i nominativi e l'IBAN completo sono cifrati con **AES-256-CBC + PBKDF2-SHA256 (100.000 iterazioni)** e decifrati **solo in memoria lato browser** cliccando **🔒 Area Condòmini** e inserendo la password condominiale condivisa tra i condòmini.
 
 ## Funzionalità principali
-1. **Panoramica & Cassa (Art. 1130-bis c.c.)**: selettore libero della propria unità, grafici personalizzati sulla propria quota, Piano Rate 2026/27, Bilancio Patrimoniale, **Riconciliazione Cassa vs Competenza** e **Calendario Flussi di Cassa Stimati 2026/27**.
-2. **Verifica Riparto (Audit)**: quadratura di tutti i 111 movimenti, ricalcolo indipendente delle 8 tabelle millesimali (inclusa *Parti Uguali* su 9 quote e separazione Proprietario/Inquilino), continuità saldi tra esercizi e rilevamento anomalie (rincari ricorrenti, sovrapposizioni bollette).
-3. **Spese & Movimenti**: esploratore gerarchico, ricerca istantanea per fornitore/descrizione con quota della propria unità ed export CSV.
-4. **Scadenzario & Impianti**: monitoraggio scadenze e obblighi di legge (Messa a terra DPR 462/01 Eurocert 2031, Estintori GIBI, Polizza AXA, Spurgo Pierli, Verde Cottafava, Adempimenti fiscali) con aggiunta e rinnovo rapido.
-5. **Simulatore & Quorum (Art. 1136 c.c.)**: calcolo quote per lavori straordinari (con rate e detrazioni IRPEF 36%/50% in 10 anni) e calcolatore quorum assembleari con gestione deleghe e conteggio corretto delle **9 teste effettive** (Unità 9 + 10 = stesso proprietario).
-6. **Storico & Analisi + Aggiungi Storico**: grafici multi-anno, importazione PDF *Studio Logica 2* lato browser, inserimento guidato e import/export JSON anonimizzato.
+1. **Filtro Civico (`Tutti | Civ. 44 | Civ. 46`) & Selettore Unità**: filtra istantaneamente tutte le sezioni per il solo Civico 44 (2 unità), il solo Civico 46 (8 unità) o l'intero condominio, mostrando le spese esclusive + la quota delle spese comuni.
+2. **Panoramica & Cassa (Art. 1130-bis c.c.)**: banner scadenze rate correnti con stato automatico, grafici personalizzati, Piano Rate, Bilancio Patrimoniale, **Riconciliazione Cassa vs Competenza** e **Calendario Flussi di Cassa Stimati 2026/27**.
+3. **Verifica Riparto (Audit)**: quadratura movimenti, ricalcolo indipendente delle tabelle millesimali (incluse le 9/10 quote *Parti Uguali* e separazione Proprietario/Inquilino), continuità saldi tra esercizi e rilevamento anomalie.
+4. **Spese & Movimenti**: esploratore gerarchico filtrabile per civico/categoria/fornitore, calcolo quota individuale o di civico per fattura ed export CSV.
+5. **Scadenzario & Impianti**: monitoraggio scadenze e obblighi di legge (Messa a terra DPR 462/01 Eurocert 2031, Estintori GIBI, Polizza AXA, Spurgo Pierli, Verde Cottafava, Adempimenti fiscali) filtrati per civico.
+6. **Simulatore & Quorum (Art. 1136 & 1123 c. 3 c.c.)**: calcolo quote per lavori straordinari (con rate e detrazioni IRPEF 36%/50% in 10 anni) e calcolatore quorum assembleari sia per l'intero condominio (9 teste) sia per **condominio parziale** di singolo civico (Civ. 44 = 2 teste; Civ. 46 = 7 teste).
+7. **Storico & Analisi (2021–2027) + Aggiungi Storico**: grafici multi-anno, importazione PDF *Studio Logica 2* lato browser, inserimento guidato e import/export JSON anonimizzato.
+8. **Contatti Amministratore & Guida all'uso**: rubrica completa Studio Logica 2 con chiamata rapida H24 e manuale completo integrato nell'app.
 
 ## PWA (Installabile su Smartphone e PC + Avviso Aggiornamenti)
 - L'app è una **Progressive Web App (PWA)** completa (`manifest.webmanifest` + `sw.js` + icone `icons/icon-192.png` e `512.png`).

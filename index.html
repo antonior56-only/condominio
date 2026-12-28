@@ -6,11 +6,11 @@
   <meta name="theme-color" content="#1d4ed8" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="CondoCheck" />
+  <meta name="apple-mobile-web-app-title" content="Terminal" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <title>CondoCheck — Condominio TERMINAL (Nonantola)</title>
+  <title>Terminal — Condominio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -30,6 +30,15 @@
       </div>
 
       <div class="header-controls">
+        <div class="control-group">
+          <label for="select-civico">Civico:</label>
+          <select id="select-civico">
+            <option value="ALL">Tutti (44 + 46)</option>
+            <option value="44">Solo Civ. 44</option>
+            <option value="46">Solo Civ. 46</option>
+          </select>
+        </div>
+
         <div class="control-group">
           <label for="select-esercizio">Esercizio:</label>
           <select id="select-esercizio"></select>

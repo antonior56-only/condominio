@@ -11,6 +11,7 @@
 
   let state = {
     activeTab: "panoramica",
+    civico: "ALL",
     esercizioId: "2025-2026-ord",
     unitaId: "ALL",
     searchQuery: "",
@@ -126,6 +127,7 @@
       const saved = localStorage.getItem(STORAGE_PREFS_KEY);
       if (saved) {
         const p = JSON.parse(saved);
+        if (p.civico && ["ALL", "44", "46"].includes(p.civico)) state.civico = p.civico;
         if (p.unitaId) state.unitaId = p.unitaId;
         if (p.esercizioId && appData.esercizi.some(e => e.id === p.esercizioId)) {
           state.esercizioId = p.esercizioId;
@@ -137,10 +139,50 @@
   function savePrefs() {
     try {
       localStorage.setItem(STORAGE_PREFS_KEY, JSON.stringify({
+        civico: state.civico,
         unitaId: state.unitaId,
         esercizioId: state.esercizioId
       }));
     } catch (_) {}
+  }
+
+  function getFilteredUnits() {
+    return (appData.unita || []).filter(u => state.civico === "ALL" || u.civico === state.civico);
+  }
+
+  function getFilteredUnitIds() {
+    return new Set(getFilteredUnits().map(u => u.id));
+  }
+
+  function isTabellaForCivico(tabellaId, civico) {
+    if (!civico || civico === "ALL") return true;
+    if (civico === "44") return !String(tabellaId).includes("civ46");
+    if (civico === "46") return !String(tabellaId).includes("civ44");
+    return true;
+  }
+
+  function getScopeMultiplierForTable(es, tabellaId) {
+    if (state.unitaId === "ALL" && state.civico === "ALL") return 1;
+    const overrides = (es && es.millesimiOverride) || {};
+    function getMill(u) {
+      if (overrides[tabellaId] && overrides[tabellaId][u.id] !== undefined) {
+        return Number(overrides[tabellaId][u.id]);
+      }
+      return Number((u.millesimi && u.millesimi[tabellaId]) || 0);
+    }
+    const totalBase = (appData.unita || []).reduce((acc, u) => acc + getMill(u), 0);
+    if (totalBase <= 0) return 0;
+    const targets = state.unitaId !== "ALL"
+      ? (appData.unita || []).filter(u => u.id === state.unitaId)
+      : getFilteredUnits();
+    const sumTarget = targets.reduce((acc, u) => acc + getMill(u), 0);
+    return sumTarget / totalBase;
+  }
+
+  function getScopeLabel() {
+    if (state.unitaId !== "ALL") return `Unità ${state.unitaId}`;
+    if (state.civico !== "ALL") return `Civ. ${state.civico}`;
+    return "Condominio";
   }
 
   function getCurrentEsercizio() {
@@ -167,22 +209,33 @@
   }
 
   function populateHeaderSelectors() {
+    const selCiv = document.getElementById("select-civico");
+    if (selCiv) selCiv.value = state.civico;
+
     const selEs = document.getElementById("select-esercizio");
     const sorted = [...appData.esercizi].sort((a, b) => b.anno.localeCompare(a.anno));
     selEs.innerHTML = sorted.map(e => {
-      const tag = e.tipo === "consuntivo" ? "Consuntivo" : "Preventivo";
-      const gest = e.gestione && e.gestione !== "Ordinaria" ? ` · ${e.gestione}` : "";
-      return `<option value="${esc(e.id)}" ${e.id === state.esercizioId ? "selected" : ""}>${esc(e.anno)} — ${tag}${esc(gest)}</option>`;
+      const tag = e.tipo === "consuntivo" ? "Cons." : "Prev.";
+      const gest = e.gestione && e.gestione !== "Ordinaria" ? ` ${e.gestione}` : "";
+      return `<option value="${esc(e.id)}" ${e.id === state.esercizioId ? "selected" : ""}>${esc(e.anno)} · ${tag}${esc(gest)}</option>`;
     }).join("");
 
+    const unitsVisible = getFilteredUnits();
+    if (state.unitaId !== "ALL" && !unitsVisible.some(u => u.id === state.unitaId)) {
+      state.unitaId = "ALL";
+    }
+
     const selUn = document.getElementById("select-unita");
-    const opts = [`<option value="ALL" ${state.unitaId === "ALL" ? "selected" : ""}>Tutte le unità (Condominio)</option>`];
-    appData.unita.forEach(u => {
+    const allLabel = state.civico === "ALL" ? "Tutte (Condominio)" : `Tutte (Civ. ${state.civico})`;
+    const opts = [`<option value="ALL" ${state.unitaId === "ALL" ? "selected" : ""}>${esc(allLabel)}</option>`];
+    unitsVisible.forEach(u => {
       const propName = displayName(u.id, "P", u.proprietario);
       const inqName = u.inquilino ? displayName(u.id, "I", u.inquilino) : null;
+      const shortProp = propName.split(" ")[0];
+      const shortInq = inqName ? inqName.split(" ")[0] : null;
       const label = unlockedData
-        ? `Unità ${u.codice} — ${propName}${inqName ? ` / ${inqName}` : ""} (Civ. ${u.civico})`
-        : `Unità ${u.codice} — Civ. ${u.civico}${u.inquilino ? " (P/I)" : ""}`;
+        ? `U.${u.codice} — ${shortProp}${shortInq ? ` / ${shortInq}` : ""}`
+        : `Unità ${u.codice} (Civ.${u.civico}${u.inquilino ? " P/I" : ""})`;
       opts.push(`<option value="${esc(u.id)}" ${state.unitaId === u.id ? "selected" : ""}>${esc(label)}</option>`);
     });
     selUn.innerHTML = opts.join("");
@@ -211,10 +264,19 @@
     return Math.round((target - now) / 86400000);
   }
 
+  function getFilteredScadenzario() {
+    const list = appData.scadenzario || [];
+    if (state.civico === "ALL") return list;
+    return list.filter(s => {
+      const c = String(s.civico || "Tutti").toLowerCase();
+      return c.includes("tutti") || c.includes(state.civico);
+    });
+  }
+
   function updateScadenzarioBadge() {
     const badge = document.getElementById("nav-scad-badge");
     if (!badge) return;
-    const list = appData.scadenzario || [];
+    const list = getFilteredScadenzario();
     const scaduti = list.filter(s => daysUntil(s.prossimaScadenza) < 0).length;
     const imminenti = list.filter(s => {
       const d = daysUntil(s.prossimaScadenza);
@@ -250,22 +312,25 @@
     if (!esRate) return "";
 
     const scadenze = esRate.rate.scadenze || [];
+    const civIds = getFilteredUnitIds();
     const righe = state.unitaId !== "ALL"
       ? esRate.rate.righe.filter(r => r.unitaId === state.unitaId)
-      : esRate.rate.righe;
+      : esRate.rate.righe.filter(r => civIds.has(r.unitaId));
 
     const totR1 = CondoAudit.sum(righe.map(r => r.rata1));
     const totR2 = CondoAudit.sum(righe.map(r => r.rata2));
     const importi = [totR1, totR2];
 
-    // Trova la prima scadenza futura (prossima rata)
     let nextIdx = scadenze.findIndex(s => daysUntil(s.data) >= 0);
+    const titleScope = state.unitaId !== "ALL"
+      ? `Unità ${esc(state.unitaId)}`
+      : (state.civico !== "ALL" ? `Subtotale Civ. ${esc(state.civico)}` : "Totale Condominio");
 
     return `
       <div class="rate-banner">
         <div class="rate-banner-head">
           <div>
-            <h3>Scadenze Rate Esercizio Corrente (${esc(esRate.anno)}) ${state.unitaId !== "ALL" ? `— Unità ${esc(state.unitaId)}` : "— Totale Condominio"}</h3>
+            <h3>Scadenze Rate Esercizio Corrente (${esc(esRate.anno)}) — ${titleScope}</h3>
             <div class="text-muted" style="font-size:12px">
               ${state.unitaId !== "ALL" ? `Importi calcolati per la tua unità su ${esc(appData.condominio.banca)}` : `Seleziona la tua unità in alto per vedere l'importo esatto da versare`}
             </div>
@@ -317,6 +382,8 @@
 
     let unitBannerHtml = "";
     let unitKpiHtml = "";
+    const civIds = getFilteredUnitIds();
+
     if (state.unitaId !== "ALL") {
       const u = appData.unita.find(x => x.id === state.unitaId);
       const righeUnit = (es.ripartoDichiarato || []).filter(r => r.unitaId === state.unitaId);
@@ -333,7 +400,7 @@
             <h2>Unità ${esc(u.codice)} · Civico ${esc(u.civico)} — ${esc(displayName(u.id, "P", u.proprietario))}${u.inquilino ? ` / Inquilino: ${esc(displayName(u.id, "I", u.inquilino))}` : ""}</h2>
             <p>Millesimi Prop. Generali: <strong>${u.millesimi.prop_generali}</strong> · Parti Uguali: <strong>${u.millesimi.parti_uguali}/9</strong> · ${u.civico === "44" ? `Scala Civ. 44: <strong>${u.millesimi.scala_civ44}</strong>` : `Gest. Civ. 46: <strong>${u.millesimi.gest_civ46}</strong> · Scala Civ. 46: <strong>${u.millesimi.scala_civ46}</strong>`}</p>
           </div>
-          <button class="btn btn-sm" id="btn-reset-unit">Mostra tutto il condominio</button>
+          <button class="btn btn-sm" id="btn-reset-unit">Mostra tutto</button>
         </div>
       `;
 
@@ -353,12 +420,12 @@
           <div class="kpi-card">
             <div class="kpi-label">Anticipi Versati</div>
             <div class="kpi-value">${fmt(totAnticipi)}</div>
-            <div class="kpi-sub">Versamenti registrati fino al 07/09/2026</div>
+            <div class="kpi-sub">Versamenti registrati nell'esercizio</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-label">Saldo Finale Consuntivo</div>
             <div class="kpi-value ${totSaldoFin <= 0 ? "text-ok" : "text-err"}">${fmtSigned(totSaldoFin)}</div>
-            <div class="kpi-sub">${totSaldoFin < 0 ? "A credito (riportato in 2026/27)" : (totSaldoFin > 0 ? "A debito" : "Saldo zero")}</div>
+            <div class="kpi-sub">${totSaldoFin < 0 ? "A credito (riportato)" : (totSaldoFin > 0 ? "A debito" : "Saldo zero")}</div>
           </div>` : `
           <div class="kpi-card">
             <div class="kpi-label">Totale Netto Dovuto</div>
@@ -366,10 +433,55 @@
             <div class="kpi-sub">Preventivo + Saldo Precedente</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Scadenze Rate 2026/27</div>
+            <div class="kpi-label">Scadenze Rate ${esc(es.anno)}</div>
             <div class="kpi-value" style="font-size:18px">${rateUnit.length ? `R1: ${fmt(CondoAudit.sum(rateUnit.map(r => r.rata1)))} · R2: ${fmt(CondoAudit.sum(rateUnit.map(r => r.rata2)))}` : "—"}</div>
-            <div class="kpi-sub">31/10/2026 e 31/03/2027</div>
+            <div class="kpi-sub">${es.rate ? `${formatItDate(es.rate.scadenze?.[0]?.data)} e ${formatItDate(es.rate.scadenze?.[1]?.data)}` : ""}</div>
           </div>`}
+        </div>
+      `;
+    } else if (state.civico !== "ALL") {
+      const civUnits = getFilteredUnits();
+      const sumMillGen = civUnits.reduce((a, u) => a + (u.millesimi.prop_generali || 0), 0);
+      const righeCiv = (es.ripartoDichiarato || []).filter(r => civIds.has(r.unitaId));
+      const totCiv = CondoAudit.sum(righeCiv.map(r => r.totaleUnita));
+      const saldoPrecCiv = CondoAudit.sum(righeCiv.map(r => r.saldoPrec));
+      const anticipiCiv = CondoAudit.sum(righeCiv.map(r => r.anticipiPagati));
+      const saldoFinCiv = CondoAudit.sum(righeCiv.map(r => r.saldoFinale));
+
+      unitBannerHtml = `
+        <div class="unit-banner">
+          <div>
+            <h2>Vista Civico ${esc(state.civico)} — ${civUnits.length} unità (${sumMillGen}/1000 generali)</h2>
+            <p>Include le spese esclusive del <strong>Civ. ${esc(state.civico)}</strong> più la quota millesimale sulle spese comuni generali.</p>
+          </div>
+          <button class="btn btn-sm" id="btn-reset-civico">Mostra entrambi i civici</button>
+        </div>
+      `;
+
+      unitKpiHtml = `
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Totale ${isCons ? "Consuntivo" : "Preventivo"} Civ. ${esc(state.civico)}</div>
+            <div class="kpi-value">${fmt(totCiv)}</div>
+            <div class="kpi-sub">${((totCiv / (totPrincipale || 1)) * 100).toFixed(1)}% del totale condominio (${fmt(totPrincipale)})</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Saldo Prec. Civ. ${esc(state.civico)}</div>
+            <div class="kpi-value ${saldoPrecCiv < 0 ? "text-ok" : (saldoPrecCiv > 0 ? "text-warn" : "")}">${fmtSigned(saldoPrecCiv)}</div>
+            <div class="kpi-sub">Somma saldi iniziali del civico</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">${isCons ? `Anticipi Versati Civ. ${esc(state.civico)}` : `Netto Dovuto Civ. ${esc(state.civico)}`}</div>
+            <div class="kpi-value">${isCons ? fmt(anticipiCiv) : fmt(saldoFinCiv)}</div>
+            <div class="kpi-sub">${isCons ? `Saldo finale: ${fmtSigned(saldoFinCiv)}` : "Preventivo + Saldo Precedente"}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Stato Verifica Contabile</div>
+            <div class="kpi-value ${auditRes.summary.error > 0 ? "text-err" : (auditRes.summary.warn > 0 ? "text-warn" : "text-ok")}">
+              ${auditRes.summary.error > 0 ? `${auditRes.summary.error} Errori` : (auditRes.summary.warn > 0 ? `${auditRes.summary.warn} ${auditRes.summary.warn === 1 ? "Avviso" : "Avvisi"}` : "Tutto Quadra")}
+            </div>
+            <div class="kpi-sub">${auditRes.summary.ok} controlli OK · <a href="#" id="link-goto-audit" style="color:var(--primary);font-weight:600">Vedi dettagli →</a></div>
+          </div>
         </div>
       `;
     }
@@ -412,11 +524,18 @@
       const d1 = s1 ? daysUntil(s1.data) : -1;
       const nextCol = d0 >= 0 ? 1 : (d1 >= 0 ? 2 : 0);
 
+      const righeRateVis = es.rate.righe.filter(r => civIds.has(r.unitaId));
+      const totRatePrev = CondoAudit.sum(righeRateVis.map(r => r.totalePreventivo));
+      const totRateSaldo = CondoAudit.sum(righeRateVis.map(r => r.saldoPrec));
+      const totRateDov = CondoAudit.sum(righeRateVis.map(r => r.totaleDovuto));
+      const totRate1 = CondoAudit.sum(righeRateVis.map(r => r.rata1));
+      const totRate2 = CondoAudit.sum(righeRateVis.map(r => r.rata2));
+
       rateCardHtml = `
         <div class="card">
           <div class="card-header">
             <div>
-              <h3 class="card-title">Piano Rate ${esc(es.anno)} &amp; Coordinate Bancarie</h3>
+              <h3 class="card-title">Piano Rate ${esc(es.anno)}${state.civico !== "ALL" ? ` — Civ. ${esc(state.civico)}` : ""} &amp; Coordinate Bancarie</h3>
               <p class="card-desc">Banca: <strong>${esc(appData.condominio.banca)}</strong> · IBAN: <code>${esc(getIban())}</code> ${!unlockedData ? `<span class="text-muted">(sblocca Area Condòmini per IBAN completo)</span>` : ""}</p>
             </div>
           </div>
@@ -434,7 +553,7 @@
                 </tr>
               </thead>
               <tbody>
-                ${es.rate.righe.map(r => `
+                ${righeRateVis.map(r => `
                   <tr class="${r.unitaId === state.unitaId ? "row-highlight" : ""}">
                     <td><strong>${esc(r.unitaId)}</strong> <span class="badge-count badge-info">${esc(r.ruolo)}</span></td>
                     <td>${esc(displayName(r.unitaId, r.ruolo, r.nome))}</td>
@@ -448,12 +567,12 @@
               </tbody>
               <tfoot>
                 <tr>
-                  <td colspan="2">Totale Condominio</td>
-                  <td class="num">${fmt(es.rate.totali.totalePreventivo)}</td>
-                  <td class="num">${fmtSigned(es.rate.totali.saldoPrec)}</td>
-                  <td class="num">${fmt(es.rate.totali.totaleDovuto)}</td>
-                  <td class="num ${nextCol === 1 ? "col-next-rata" : ""}">${fmt(es.rate.totali.rata1)}</td>
-                  <td class="num ${nextCol === 2 ? "col-next-rata" : ""}">${fmt(es.rate.totali.rata2)}</td>
+                  <td colspan="2">${state.civico !== "ALL" ? `Subtotale Civ. ${esc(state.civico)}` : "Totale Condominio"}</td>
+                  <td class="num">${fmt(totRatePrev)}</td>
+                  <td class="num">${fmtSigned(totRateSaldo)}</td>
+                  <td class="num">${fmt(totRateDov)}</td>
+                  <td class="num ${nextCol === 1 ? "col-next-rata" : ""}">${fmt(totRate1)}</td>
+                  <td class="num ${nextCol === 2 ? "col-next-rata" : ""}">${fmt(totRate2)}</td>
                 </tr>
               </tfoot>
             </table>
@@ -536,15 +655,19 @@
       `;
     }
 
+    const scopeSuffix = state.unitaId !== "ALL"
+      ? ` — Unità ${esc(state.unitaId)}`
+      : (state.civico !== "ALL" ? ` — Civ. ${esc(state.civico)}` : "");
+
     el.innerHTML = `
       ${buildRateScadenzeBanner()}
       ${unitBannerHtml}
-      ${state.unitaId !== "ALL" ? unitKpiHtml : condKpiHtml}
+      ${(state.unitaId !== "ALL" || state.civico !== "ALL") ? unitKpiHtml : condKpiHtml}
       <div class="grid-2">
         <div class="card">
           <div class="card-header">
             <div>
-              <h3 class="card-title">Composizione Spese ${esc(es.anno)}${state.unitaId !== "ALL" ? ` — Unità ${esc(state.unitaId)}` : ""}</h3>
+              <h3 class="card-title">Composizione Spese ${esc(es.anno)}${scopeSuffix}</h3>
               <p class="card-desc">Peso percentuale delle tabelle di riparto</p>
             </div>
           </div>
@@ -553,7 +676,7 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h3 class="card-title">${isCons ? "Preventivo vs Consuntivo" : "Spese Preventivate"} per Categoria${state.unitaId !== "ALL" ? ` — Unità ${esc(state.unitaId)}` : ""}</h3>
+              <h3 class="card-title">${isCons ? "Preventivo vs Consuntivo" : "Spese Preventivate"} per Categoria${scopeSuffix}</h3>
               <p class="card-desc">Confronto immediato degli importi per tabella</p>
             </div>
           </div>
@@ -565,6 +688,12 @@
     `;
 
     document.getElementById("btn-reset-unit")?.addEventListener("click", () => {
+      state.unitaId = "ALL";
+      savePrefs();
+      renderAll();
+    });
+    document.getElementById("btn-reset-civico")?.addEventListener("click", () => {
+      state.civico = "ALL";
       state.unitaId = "ALL";
       savePrefs();
       renderAll();
@@ -586,8 +715,8 @@
       switchTab("gestione");
     });
 
-    CondoCharts.renderCategoryDoughnut("chart-cat-doughnut", es, appData, state.unitaId);
-    CondoCharts.renderPrevVsConsBar("chart-prev-cons", es, appData, state.unitaId);
+    CondoCharts.renderCategoryDoughnut("chart-cat-doughnut", es, appData, state.unitaId, state.civico);
+    CondoCharts.renderPrevVsConsBar("chart-prev-cons", es, appData, state.unitaId, state.civico);
 
     if (esCons25 && esCons25.bilancioPatrimoniale) {
       const bp = esCons25.bilancioPatrimoniale;
@@ -601,6 +730,9 @@
   function renderVerifica(es, auditRes) {
     const el = document.getElementById("tab-verifica");
     const icons = { ok: "✓", warn: "!", error: "✕" };
+    const civIds = getFilteredUnitIds();
+    const confrontoVis = auditRes.confrontoRiparto.filter(r => civIds.has(r.unitaId));
+    const unitsVis = getFilteredUnits();
 
     el.innerHTML = `
       <div class="card">
@@ -630,8 +762,8 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h3 class="card-title">Ricalcolo Indipendente del Riparto per Unità</h3>
-            <p class="card-desc">Confronto tra le quote dichiarate dall'amministratore e il ricalcolo applicando direttamente le tabelle millesimali (e le 9 quote Parti Uguali).</p>
+            <h3 class="card-title">Ricalcolo Indipendente del Riparto per Unità${state.civico !== "ALL" ? ` — Civ. ${esc(state.civico)}` : ""}</h3>
+            <p class="card-desc">Confronto tra le quote dichiarate dall'amministratore e il ricalcolo applicando direttamente le tabelle millesimali.${state.civico !== "ALL" ? ` Visualizzate le unità del Civ. ${esc(state.civico)} (i controlli generali sopra restano sull'intero condominio).` : ""}</p>
           </div>
         </div>
         <div class="table-wrap">
@@ -649,7 +781,7 @@
               </tr>
             </thead>
             <tbody>
-              ${auditRes.confrontoRiparto.map(r => {
+              ${confrontoVis.map(r => {
                 const badgeCls = r.stato === "ok" ? "badge-ok" : (r.stato === "warn" ? "badge-warn" : "badge-err");
                 const badgeLbl = r.stato === "ok" ? "OK" : (r.stato === "warn" ? "Arr." : "Verifica");
                 return `
@@ -694,7 +826,7 @@
               </tr>
             </thead>
             <tbody>
-              ${appData.unita.map(u => `
+              ${unitsVis.map(u => `
                 <tr class="${u.id === state.unitaId ? "row-highlight" : ""}">
                   <td><strong>${esc(u.codice)}</strong></td>
                   <td>${esc(u.civico)}</td>
@@ -736,10 +868,11 @@
   function renderSpese(es) {
     const el = document.getElementById("tab-spese");
     const isCons = es.tipo === "consuntivo";
+    const catsVisible = (es.categorie || []).filter(c => isTabellaForCivico(c.tabellaId, state.civico));
 
     const allMovs = [];
     const fornitoriSet = new Set();
-    (es.categorie || []).forEach(cat => {
+    catsVisible.forEach(cat => {
       (cat.voci || []).forEach(voce => {
         (voce.movimenti || []).forEach(m => {
           const info = getMovInfo(m);
@@ -756,15 +889,14 @@
       });
     });
 
-    const selectedUnit = state.unitaId !== "ALL" ? appData.unita.find(u => u.id === state.unitaId) : null;
-    const tabelleMap = {};
-    appData.tabelle.forEach(t => { tabelleMap[t.id] = t; });
+    const hasScopeQuota = state.unitaId !== "ALL" || state.civico !== "ALL";
+    const scopeQuotaLabel = state.unitaId !== "ALL" ? `Quota Unità ${state.unitaId}` : `Quota Civ. ${state.civico}`;
+    const scopeShortLabel = state.unitaId !== "ALL" ? `Quota U.${state.unitaId}` : `Quota C.${state.civico}`;
 
-    function quotaUnitForAmount(tabellaId, amount) {
-      if (!selectedUnit || !amount) return null;
-      const mill = (selectedUnit.millesimi && selectedUnit.millesimi[tabellaId]) || 0;
-      const base = (tabelleMap[tabellaId] && tabelleMap[tabellaId].base) || 1000;
-      return CondoAudit.round2((amount * mill) / base);
+    function quotaScopeForAmount(tabellaId, amount) {
+      if (!hasScopeQuota || !amount) return null;
+      const mult = getScopeMultiplierForTable(es, tabellaId);
+      return CondoAudit.round2(amount * mult);
     }
 
     const q = state.searchQuery.trim().toLowerCase();
@@ -782,25 +914,25 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h3 class="card-title">Riepilogo Categorie &amp; Voci di Spesa — ${esc(es.anno)}</h3>
-            <p class="card-desc">${selectedUnit ? `Mostra anche la quota stimata per l'<strong>Unità ${esc(selectedUnit.codice)}</strong> su ciascuna voce.` : "Seleziona la tua unità in alto per vedere la tua quota su ogni singola voce."}</p>
+            <h3 class="card-title">Riepilogo Categorie &amp; Voci di Spesa — ${esc(es.anno)}${state.civico !== "ALL" ? ` (Civ. ${esc(state.civico)})` : ""}</h3>
+            <p class="card-desc">${hasScopeQuota ? `Mostra solo le categorie pertinenti e la <strong>${esc(scopeQuotaLabel)}</strong> su ciascuna voce.` : "Seleziona un civico o la tua unità in alto per vedere la quota su ogni singola voce."}</p>
           </div>
           ${allMovs.length > 0 ? `<button class="btn btn-sm" id="btn-export-mov-csv">Esporta Movimenti CSV</button>` : ""}
         </div>
 
-        ${(es.categorie || []).map(cat => {
+        ${catsVisible.map(cat => {
           const valCat = isCons ? cat.consuntivo : cat.preventivo;
           const scostCat = isCons ? CondoAudit.round2((cat.preventivo || 0) - (cat.consuntivo || 0)) : null;
-          const quotaCat = quotaUnitForAmount(cat.tabellaId, valCat);
+          const quotaCat = quotaScopeForAmount(cat.tabellaId, valCat);
           return `
             <details class="cat-block" open>
               <summary class="cat-summary">
                 <span>${esc(cat.nome)}</span>
-                <span style="display:flex;gap:14px;align-items:center;font-weight:600;font-size:13px">
+                <span class="cat-summary-metrics">
                   <span class="text-muted">Prev: ${fmt(cat.preventivo)}</span>
                   ${isCons ? `<span>Cons: <strong>${fmt(cat.consuntivo)}</strong></span>` : ""}
                   ${isCons ? `<span class="${scostCat >= 0 ? "text-ok" : "text-err"}">(${fmtSigned(scostCat)})</span>` : ""}
-                  ${selectedUnit ? `<span class="badge-count badge-info">Tua quota: ${fmt(quotaCat || 0)}</span>` : ""}
+                  ${hasScopeQuota ? `<span class="badge-count badge-info">${esc(scopeShortLabel)}: ${fmt(quotaCat || 0)}</span>` : ""}
                 </span>
               </summary>
               <div class="cat-details">
@@ -811,14 +943,14 @@
                         <th>Voce di Spesa</th>
                         <th class="num">Preventivo</th>
                         ${isCons ? `<th class="num">Consuntivo</th><th class="num">Scostamento</th><th class="num">N. Mov.</th>` : ""}
-                        ${selectedUnit ? `<th class="num">Quota Unità ${esc(selectedUnit.codice)}</th>` : ""}
+                        ${hasScopeQuota ? `<th class="num">${esc(scopeQuotaLabel)}</th>` : ""}
                       </tr>
                     </thead>
                     <tbody>
                       ${(cat.voci || []).map(v => {
                         const valV = isCons ? v.consuntivo : v.preventivo;
                         const scV = isCons ? CondoAudit.round2((v.preventivo || 0) - (v.consuntivo || 0)) : null;
-                        const qV = quotaUnitForAmount(cat.tabellaId, valV);
+                        const qV = quotaScopeForAmount(cat.tabellaId, valV);
                         return `
                           <tr>
                             <td>${esc(v.nome)}</td>
@@ -826,7 +958,7 @@
                             ${isCons ? `<td class="num"><strong>${fmt(v.consuntivo)}</strong></td>
                             <td class="num ${scV >= 0 ? "text-ok" : "text-err"}">${fmtSigned(scV)}</td>
                             <td class="num text-muted">${(v.movimenti || []).length}</td>` : ""}
-                            ${selectedUnit ? `<td class="num"><strong>${fmt(qV || 0)}</strong></td>` : ""}
+                            ${hasScopeQuota ? `<td class="num"><strong>${fmt(qV || 0)}</strong></td>` : ""}
                           </tr>
                         `;
                       }).join("")}
@@ -851,7 +983,7 @@
           <input type="text" id="input-search-mov" class="input search-input" placeholder="Cerca descrizione, fornitore, n. documento..." value="${esc(state.searchQuery)}" />
           <select id="select-filter-tab" class="select-field">
             <option value="ALL">Tutte le categorie</option>
-            ${(es.categorie || []).map(c => `<option value="${esc(c.tabellaId)}" ${state.filterTabella === c.tabellaId ? "selected" : ""}>${esc(c.nome)}</option>`).join("")}
+            ${catsVisible.map(c => `<option value="${esc(c.tabellaId)}" ${state.filterTabella === c.tabellaId ? "selected" : ""}>${esc(c.nome)}</option>`).join("")}
           </select>
           <select id="select-filter-forn" class="select-field">
             <option value="ALL">Tutti i fornitori</option>
@@ -868,12 +1000,12 @@
                 <th>Voce</th>
                 <th>Descrizione</th>
                 <th class="num">Importo</th>
-                ${selectedUnit ? `<th class="num">Quota U.${esc(selectedUnit.codice)}</th>` : ""}
+                ${hasScopeQuota ? `<th class="num">${esc(scopeShortLabel)}</th>` : ""}
               </tr>
             </thead>
             <tbody>
               ${filteredMovs.map(m => {
-                const qM = quotaUnitForAmount(m.tabellaId, m.importo);
+                const qM = quotaScopeForAmount(m.tabellaId, m.importo);
                 return `
                   <tr>
                     <td style="white-space:nowrap">${esc(m.dataMov)}</td>
@@ -882,7 +1014,7 @@
                     <td class="text-muted">${esc(m.voce)}</td>
                     <td>${esc(m.descrizione)}</td>
                     <td class="num"><strong>${fmt(m.importo)}</strong></td>
-                    ${selectedUnit ? `<td class="num text-muted">${fmt(qM || 0)}</td>` : ""}
+                    ${hasScopeQuota ? `<td class="num text-muted">${fmt(qM || 0)}</td>` : ""}
                   </tr>
                 `;
               }).join("")}
@@ -891,7 +1023,7 @@
         </div>
       </div>` : `
       <div class="card">
-        <p class="text-muted" style="margin:0">Questo esercizio è un <strong>Preventivo</strong> (non contiene ancora movimenti di spesa effettivi). Seleziona <strong>2025-2026 — Consuntivo</strong> in alto per esplorare tutti i 111 movimenti.</p>
+        <p class="text-muted" style="margin:0">Questo esercizio è un <strong>Preventivo</strong> (non contiene ancora movimenti di spesa effettivi). Seleziona <strong>2025-2026 · Cons.</strong> in alto per esplorare i movimenti.</p>
       </div>`}
     `;
 
@@ -918,15 +1050,15 @@
   // ==================== TAB 4: SCADENZARIO & IMPIANTI ====================
   function renderScadenzario() {
     const el = document.getElementById("tab-scadenzario");
-    const list = [...(appData.scadenzario || [])].sort((a, b) => a.prossimaScadenza.localeCompare(b.prossimaScadenza));
+    const list = [...getFilteredScadenzario()].sort((a, b) => a.prossimaScadenza.localeCompare(b.prossimaScadenza));
 
     el.innerHTML = `
       ${buildRateScadenzeBanner()}
       <div class="card">
         <div class="card-header">
           <div>
-            <h3 class="card-title">Scadenzario Obblighi di Legge, Impianti e Contratti</h3>
-            <p class="card-desc">Monitoraggio delle verifiche periodiche (DPR 462/01, estintori, polizza AXA, spurgo, verde) ricavate dai documenti del condominio.</p>
+            <h3 class="card-title">Scadenzario Obblighi di Legge, Impianti e Contratti${state.civico !== "ALL" ? ` — Civ. ${esc(state.civico)}` : ""}</h3>
+            <p class="card-desc">Monitoraggio delle verifiche periodiche (DPR 462/01, estintori, polizza AXA, spurgo, verde) ${state.civico !== "ALL" ? `filtrate per il Civ. ${esc(state.civico)} e le parti comuni.` : "ricavate dai documenti del condominio."}</p>
           </div>
         </div>
 
@@ -1072,7 +1204,11 @@
   function renderSimulatore() {
     const el = document.getElementById("tab-simulatore");
     const sim = state.simLavoro;
-    const tabDef = appData.tabelle.find(t => t.id === sim.tabellaId) || appData.tabelle[0];
+    const simTabs = appData.tabelle.filter(t => (t.competenza === "P" || /scala/i.test(t.id)) && isTabellaForCivico(t.id, state.civico));
+    if (!simTabs.some(t => t.id === sim.tabellaId)) {
+      sim.tabellaId = state.civico === "44" ? "prop_civ44" : (state.civico === "46" ? "prop_civ46" : "prop_generali");
+    }
+    const tabDef = appData.tabelle.find(t => t.id === sim.tabellaId) || simTabs[0] || appData.tabelle[0];
 
     // Calcolo quote lavori straordinari
     const righeSim = appData.unita.map(u => {
@@ -1085,25 +1221,29 @@
       return { u, mill, quota, rata, detrazAnnua, costoNetto };
     }).filter(r => r.mill > 0);
 
-    // Calcolo Quorum Assembleari (9 teste effettive: G1..G9, dove G9 = Unità 9 + Unità 10)
+    // Calcolo Quorum Assembleari (Intero condominio: 9 teste / prop_generali; Condominio Parziale Art. 1123 c.3: Civ.44 = 2 teste / prop_civ44, Civ.46 = 7 teste / prop_civ46)
+    const isParziale = state.civico !== "ALL";
+    const quorumMillKey = state.civico === "44" ? "prop_civ44" : (state.civico === "46" ? "prop_civ46" : "prop_generali");
+    const unitsQuorum = getFilteredUnits();
     const gruppiMap = new Map();
-    appData.unita.forEach(u => {
+    unitsQuorum.forEach(u => {
       const gId = u.ownerGroupId || `G${u.id}`;
+      const mVal = Number((u.millesimi && u.millesimi[quorumMillKey]) || 0);
       if (!gruppiMap.has(gId)) {
         gruppiMap.set(gId, {
           gId,
           unitaIds: [u.codice],
           nome: displayName(u.id, "P", u.proprietario),
-          millesimi: u.millesimi.prop_generali
+          millesimi: mVal
         });
       } else {
         const g = gruppiMap.get(gId);
         g.unitaIds.push(u.codice);
-        g.millesimi += u.millesimi.prop_generali;
+        g.millesimi += mVal;
       }
     });
     const teste = Array.from(gruppiMap.values());
-    const totTeste = teste.length; // 9 teste
+    const totTeste = teste.length;
 
     let presentiTeste = 0, presentiMill = 0;
     let favTeste = 0, favMill = 0;
@@ -1178,7 +1318,7 @@
           <div class="field">
             <label for="sim-tab">Tabella di Riparto</label>
             <select id="sim-tab" class="select-field">
-              ${appData.tabelle.filter(t => t.competenza === "P" || /scala/i.test(t.id)).map(t => `<option value="${esc(t.id)}" ${sim.tabellaId === t.id ? "selected" : ""}>${esc(t.nome)}</option>`).join("")}
+              ${simTabs.map(t => `<option value="${esc(t.id)}" ${sim.tabellaId === t.id ? "selected" : ""}>${esc(t.nome)}</option>`).join("")}
             </select>
           </div>
           <div class="field">
@@ -1237,8 +1377,10 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h3 class="card-title">2. Calcolatore Quorum Assembleari (Art. 1136 c.c.) &amp; Deleghe</h3>
-            <p class="card-desc">Nota legale: le Unità 9 e 10 appartengono allo stesso proprietario e contano come <strong>1 sola testa</strong> (totale condominio: <strong>9 teste</strong> e <strong>1.000 millesimi</strong>).</p>
+            <h3 class="card-title">2. Calcolatore Quorum Assembleari ${isParziale ? `— Condominio Parziale Civ. ${esc(state.civico)} (Art. 1123 c.3)` : "(Art. 1136 c.c.)"} &amp; Deleghe</h3>
+            <p class="card-desc">${isParziale
+              ? `Modalità <strong>Condominio Parziale Civ. ${esc(state.civico)}</strong>: partecipano al voto solo i proprietari interessati (<strong>${totTeste} teste</strong>, <strong>1.000 millesimi parziali</strong> di proprietà Civ. ${esc(state.civico)}).`
+              : `Nota legale: le Unità 9 e 10 appartengono allo stesso proprietario e contano come <strong>1 sola testa</strong> (totale condominio: <strong>9 teste</strong> e <strong>1.000 millesimi</strong>).`}</p>
           </div>
           <select id="select-quorum-tipo" class="select-field" style="max-width:360px">
             ${Object.entries(rules).map(([k, v]) => `<option value="${k}" ${state.quorumTipo === k ? "selected" : ""}>${esc(v.label)}</option>`).join("")}
@@ -1364,15 +1506,20 @@
   function renderStorico() {
     const el = document.getElementById("tab-storico");
     const sorted = [...appData.esercizi].sort((a, b) => a.anno.localeCompare(b.anno));
-    const tabList = appData.tabelle;
+    const tabList = appData.tabelle.filter(t => isTabellaForCivico(t.id, state.civico));
+    const unitsVis = getFilteredUnits();
+    const civIds = getFilteredUnitIds();
     const lastTwo = sorted.length >= 2 ? [sorted[sorted.length - 2], sorted[sorted.length - 1]] : null;
+    const scopeTitle = state.unitaId !== "ALL"
+      ? `— Unità ${esc(state.unitaId)}`
+      : (state.civico !== "ALL" ? `— Civ. ${esc(state.civico)}` : "— Totale Condominio");
 
     el.innerHTML = `
       <div class="grid-2">
         <div class="card">
           <div class="card-header">
             <div>
-              <h3 class="card-title">Andamento Storico ${state.unitaId !== "ALL" ? `— Unità ${esc(state.unitaId)}` : "— Totale Condominio"}</h3>
+              <h3 class="card-title">Andamento Storico ${scopeTitle}</h3>
               <p class="card-desc">Confronto Preventivo vs Consuntivo negli esercizi archiviati</p>
             </div>
           </div>
@@ -1381,8 +1528,8 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h3 class="card-title">Evoluzione Spese per Categoria</h3>
-              <p class="card-desc">Composizione storica completa di tutte le tabelle di riparto</p>
+              <h3 class="card-title">Evoluzione Spese per Categoria${state.civico !== "ALL" ? ` — Civ. ${esc(state.civico)}` : ""}</h3>
+              <p class="card-desc">Composizione storica delle tabelle di riparto${state.civico !== "ALL" ? ` a carico del Civ. ${esc(state.civico)}` : ""}</p>
             </div>
           </div>
           <div class="chart-box"><canvas id="chart-storico-cat"></canvas></div>
@@ -1392,7 +1539,7 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h3 class="card-title">Tabella Comparativa Multi-Anno per Categoria</h3>
+            <h3 class="card-title">Tabella Comparativa Multi-Anno per Categoria${state.civico !== "ALL" ? ` (Quota Civ. ${esc(state.civico)})` : ""}</h3>
             <p class="card-desc">Aggiungi gli anni precedenti nella scheda "+ Aggiungi Storico" per estendere automaticamente questa analisi.</p>
           </div>
         </div>
@@ -1409,7 +1556,15 @@
               ${tabList.map(t => {
                 const vals = sorted.map(e => {
                   const cats = (e.categorie || []).filter(c => c.tabellaId === t.id);
-                  return CondoAudit.round2(cats.reduce((acc, cat) => acc + (e.tipo === "consuntivo" ? Number(cat.consuntivo || 0) : Number(cat.preventivo || 0)), 0));
+                  const raw = cats.reduce((acc, cat) => acc + (e.tipo === "consuntivo" ? Number(cat.consuntivo || 0) : Number(cat.preventivo || 0)), 0);
+                  const mult = state.civico !== "ALL" ? (() => {
+                    const savedUnit = state.unitaId;
+                    state.unitaId = "ALL";
+                    const m = getScopeMultiplierForTable(e, t.id);
+                    state.unitaId = savedUnit;
+                    return m;
+                  })() : 1;
+                  return CondoAudit.round2(raw * mult);
                 });
                 let varCell = "";
                 if (lastTwo) {
@@ -1432,11 +1587,20 @@
             </tbody>
             <tfoot>
               <tr>
-                <td>Totale Gestione</td>
-                ${sorted.map(e => `<td class="num">${fmt(e.tipo === "consuntivo" ? e.totaleConsuntivo : e.totalePreventivo)}</td>`).join("")}
+                <td>${state.civico !== "ALL" ? `Totale a carico Civ. ${esc(state.civico)}` : "Totale Gestione"}</td>
+                ${sorted.map(e => {
+                  if (state.civico !== "ALL") {
+                    const totC = CondoAudit.sum((e.ripartoDichiarato || []).filter(r => civIds.has(r.unitaId)).map(r => r.totaleUnita));
+                    return `<td class="num">${fmt(totC)}</td>`;
+                  }
+                  return `<td class="num">${fmt(e.tipo === "consuntivo" ? e.totaleConsuntivo : e.totalePreventivo)}</td>`;
+                }).join("")}
                 ${lastTwo ? (() => {
-                  const v1 = lastTwo[0].tipo === "consuntivo" ? lastTwo[0].totaleConsuntivo : lastTwo[0].totalePreventivo;
-                  const v2 = lastTwo[1].tipo === "consuntivo" ? lastTwo[1].totaleConsuntivo : lastTwo[1].totalePreventivo;
+                  const calcTot = (e) => state.civico !== "ALL"
+                    ? CondoAudit.sum((e.ripartoDichiarato || []).filter(r => civIds.has(r.unitaId)).map(r => r.totaleUnita))
+                    : (e.tipo === "consuntivo" ? e.totaleConsuntivo : e.totalePreventivo);
+                  const v1 = calcTot(lastTwo[0]);
+                  const v2 = calcTot(lastTwo[1]);
                   const d = CondoAudit.round2(v2 - v1);
                   const p = v1 > 0 ? ((d / v1) * 100).toFixed(1) : "0.0";
                   return `<td class="num">${fmtSigned(d)} (${Number(p) > 0 ? "+" : ""}${p}%)</td>`;
@@ -1450,7 +1614,7 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h3 class="card-title">Confronto Storico per Singola Unità</h3>
+            <h3 class="card-title">Confronto Storico per Singola Unità${state.civico !== "ALL" ? ` — Civ. ${esc(state.civico)}` : ""}</h3>
             <p class="card-desc">Quota annua totale (somma Proprietario + Inquilino per unità) negli esercizi caricati.</p>
           </div>
         </div>
@@ -1465,7 +1629,7 @@
               </tr>
             </thead>
             <tbody>
-              ${appData.unita.map(u => {
+              ${unitsVis.map(u => {
                 const vals = sorted.map(e => {
                   const rows = (e.ripartoDichiarato || []).filter(r => r.unitaId === u.id);
                   return CondoAudit.sum(rows.map(r => r.totaleUnita));
@@ -1486,8 +1650,8 @@
       </div>
     `;
 
-    CondoCharts.renderStoricoTrend("chart-storico-trend", appData.esercizi, state.unitaId);
-    CondoCharts.renderStoricoCategorie("chart-storico-cat", appData.esercizi);
+    CondoCharts.renderStoricoTrend("chart-storico-trend", appData.esercizi, state.unitaId, appData, state.civico);
+    CondoCharts.renderStoricoCategorie("chart-storico-cat", appData.esercizi, appData, state.civico);
   }
 
   // ==================== TAB 7: CONTATTI AMMINISTRATORE ====================
@@ -1850,18 +2014,19 @@
         <div class="unit-banner" style="margin-bottom:16px">
           <div>
             <h2 style="font-size:15.5px">Inizia in 30 secondi</h2>
-            <p>1) Scegli l'<strong>Esercizio</strong> in alto a destra · 2) Seleziona <strong>La mia Unità</strong> per personalizzare tutte le tabelle e i grafici · 3) Clicca <strong>🔒 Area Condòmini</strong> e inserisci la password condominiale per vedere nominativi reali e IBAN completo.</p>
+            <p>1) Scegli il <strong>Civico</strong> (<em>Tutti</em>, <em>Solo Civ. 44</em> o <em>Solo Civ. 46</em>) e l'<strong>Esercizio</strong> in alto · 2) Seleziona <strong>La mia Unità</strong> per personalizzare tabelle e grafici · 3) Clicca <strong>🔒 Area Condòmini</strong> e inserisci la password condominiale per vedere nominativi reali e IBAN completo.</p>
           </div>
         </div>
 
         <details class="cat-block" open>
-          <summary class="cat-summary"><span>1. Barra superiore: Selettori, Privacy GDPR e Installazione App</span></summary>
+          <summary class="cat-summary"><span>1. Barra superiore: Filtro Civico, Selettori, Privacy GDPR e Installazione App</span></summary>
           <div class="cat-details" style="font-size:13.5px">
             <ul style="margin:0;padding-left:18px;line-height:1.7">
-              <li><strong>Selettore Esercizio</strong>: permette di passare tra gli esercizi archiviati (es. <em>2026-2027 Preventivo</em>, <em>2025-2026 Consuntivo</em>, <em>2023-2024 Preventivo</em>, <em>2022-2023 Consuntivo</em>).</li>
-              <li><strong>Selettore "La mia Unità"</strong>: scegliendo la tua unità (1–10), tutta l'app si adatta automaticamente: i KPI mostrano le tue quote, i grafici mostrano la ripartizione delle tue spese, nella scheda <em>Spese &amp; Movimenti</em> compare la colonna con la tua quota su ogni singola fattura e la tua riga viene evidenziata in azzurro in tutte le tabelle. La scelta viene ricordata dal tuo browser.</li>
-              <li><strong>🔒 Area Condòmini (Privacy GDPR)</strong>: per poter pubblicare l'app su GitHub Pages tutelando la privacy di tutti, nel codice pubblico non è presente alcun cognome né l'IBAN completo. I dati sensibili sono cifrati (AES-256) e vengono decifrati <strong>solo temporaneamente nella memoria del tuo browser</strong> inserendo la password condominiale. Cliccando di nuovo <em>🔓 Area Sbloccata</em> puoi ribloccare subito la vista.</li>
-              <li><strong>📲 Installa App (PWA)</strong>: se non hai ancora installato l'app sul telefono o sul PC, compare questo pulsante blu. Su Android/Chrome/Edge avvia l'installazione diretta; su iPhone/iPad (Safari) apre una mini-guida (<em>Condividi → Aggiungi alla schermata Home</em>). Una volta installata, il pulsante scompare e l'app funziona anche offline.</li>
+              <li><strong>Selettore Civico (<code>Tutti | Solo Civ. 44 | Solo Civ. 46</code>)</strong>: permette di isolare i dati del proprio civico (<strong>Civ. 44</strong> = Unità 1 e 8, 267/1000 generali; <strong>Civ. 46</strong> = Unità 2–7 e 9–10, 733/1000 generali). Tutte le schede si adattano automaticamente: nasconde le spese e le scadenze dell'altro civico, calcola i subtotali del civico (spese esclusive + quota spese comuni) e attiva il <em>Condominio Parziale</em> nel Simulatore Quorum.</li>
+              <li><strong>Selettore Esercizio</strong>: permette di passare tra tutti gli esercizi archiviati (dal <strong>2021-2022</strong> al <strong>2026-2027</strong>).</li>
+              <li><strong>Selettore "La mia Unità"</strong>: si filtra automaticamente sul civico scelto; selezionando la tua unità, KPI, grafici, banner rate e colonne quote in <em>Spese &amp; Movimenti</em> mostrano i tuoi importi esatti e la tua riga viene evidenziata in azzurro.</li>
+              <li><strong>🔒 Area Condòmini (Privacy GDPR)</strong>: per tutelare la privacy su GitHub Pages, nel codice pubblico non è presente alcun cognome né l'IBAN completo. I dati sensibili sono cifrati (AES-256) e vengono decifrati <strong>solo temporaneamente nella memoria del tuo browser</strong> inserendo la password condominiale. Cliccando di nuovo <em>🔓 Area Sbloccata</em> puoi ribloccare subito la vista.</li>
+              <li><strong>📲 Installa App (PWA)</strong>: se non hai ancora installato l'app sul telefono o sul PC, compare questo pulsante blu per aggiungerla come app <strong>Terminal</strong> alla schermata Home (funziona anche offline).</li>
             </ul>
           </div>
         </details>
@@ -1919,7 +2084,7 @@
           <div class="cat-details" style="font-size:13.5px">
             <ul style="margin:0;padding-left:18px;line-height:1.7">
               <li><strong>Simulatore Spese Straordinarie</strong>: inserisci l'importo di un preventivo (es. rifacimento cancello, tinteggiatura, tetto), scegli la tabella millesimale applicabile, il numero di rate e l'eventuale detrazione fiscale (36% o 50% in 10 anni). L'app calcola subito quota totale, singola rata, recupero IRPEF annuo e costo netto effettivo per ogni unità.</li>
-              <li><strong>Calcolatore Quorum Assembleari</strong>: scegli il tipo di delibera (<em>2ª Convocazione Ordinaria</em>, <em>Lavori Straordinari / Nomina Amm.</em>, <em>Innovazioni</em>, <em>Unanimità</em>) e imposta per ciascun proprietario Presenza/Delega/Assenza e Voto. L'app applica correttamente il codice civile contando le <strong>9 teste effettive</strong> (Unità 9 e 10 appartengono allo stesso proprietario e valgono 1 sola testa con 149 millesimi) e mostra in tempo reale se l'assemblea è validamente costituita e se la delibera è approvata.</li>
+              <li><strong>Calcolatore Quorum Assembleari &amp; Condominio Parziale</strong>: scegli il tipo di delibera (<em>2ª Convocazione Ordinaria</em>, <em>Lavori Straordinari / Nomina Amm.</em>, <em>Innovazioni</em>, <em>Unanimità</em>) e imposta Presenza/Delega/Assenza e Voto. Sull'intero condominio conta le <strong>9 teste effettive</strong> (Unità 9 + 10 = 1 sola testa, 149 millesimi); selezionando <strong>Solo Civ. 44</strong> o <strong>Solo Civ. 46</strong> passa automaticamente alla modalità <strong>Condominio Parziale (Art. 1123 c. 3 c.c.)</strong> (Civ. 44 = 2 teste / 1000 mill.; Civ. 46 = 7 teste / 1000 mill.).</li>
             </ul>
           </div>
         </details>
@@ -2014,6 +2179,17 @@
 
     appData = loadData();
     loadPrefs();
+
+    document.getElementById("select-civico")?.addEventListener("change", (ev) => {
+      state.civico = ev.target.value;
+      state.filterTabella = "ALL";
+      const unitsVis = getFilteredUnits();
+      if (state.unitaId !== "ALL" && !unitsVis.some(u => u.id === state.unitaId)) {
+        state.unitaId = "ALL";
+      }
+      savePrefs();
+      renderAll();
+    });
 
     document.getElementById("select-esercizio").addEventListener("change", (ev) => {
       state.esercizioId = ev.target.value;
