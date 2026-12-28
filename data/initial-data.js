@@ -761,69 +761,69 @@ window.CONDO_INITIAL_DATA = {
     {
       id: "2023-2024-ord",
       anno: "2023-2024",
-      tipo: "preventivo",
+      tipo: "consuntivo",
       gestione: "Ordinaria",
       dal: "2023-09-01",
       al: "2024-08-31",
       totalePreventivo: 8500.00,
-      totaleConsuntivo: null,
+      totaleConsuntivo: 8500.00,
       totaleSpesePersonali: 0.00,
       totaleGenerale: 8500.00,
       millesimiOverride: { parti_uguali: { "10": 1 } },
       notaContinuita: "Il Saldo Precedente 2023/2024 (-500,65 €) accorpa per delibera tre gestioni: Ordinaria 2022/23 (+1.384,98 €) + Straordinaria Alluvione (-2.798,38 €) + Straordinaria Tinteggiatura Civ. 46 (+912,75 €).",
       categorie: [
         {
-          tabellaId: "prop_generali", nome: "SPESE DI PROPRIETA' GENERALI", preventivo: 2500.00, consuntivo: null,
+          tabellaId: "prop_generali", nome: "SPESE DI PROPRIETA' GENERALI", preventivo: 2500.00, consuntivo: 2500.00,
           voci: [
-            { nome: "Assicurazione fabbricato", preventivo: 1550.00, consuntivo: null, movimenti: [] },
-            { nome: "Manutenzioni proprietà", preventivo: 800.00, consuntivo: null, movimenti: [] },
-            { nome: "Oneri bancari Credem", preventivo: 150.00, consuntivo: null, movimenti: [] }
+            { nome: "Assicurazione fabbricato", preventivo: 1550.00, consuntivo: 1550.00, movimenti: [] },
+            { nome: "Manutenzioni proprietà", preventivo: 800.00, consuntivo: 800.00, movimenti: [] },
+            { nome: "Oneri bancari Credem", preventivo: 150.00, consuntivo: 150.00, movimenti: [] }
           ]
         },
         {
-          tabellaId: "parti_uguali", nome: "SPESE PROPRIETA' PARTI UGUALI", preventivo: 1700.00, consuntivo: null,
+          tabellaId: "parti_uguali", nome: "SPESE PROPRIETA' PARTI UGUALI", preventivo: 1700.00, consuntivo: 1700.00,
           voci: [
-            { nome: "Amministrazione fabbricato", preventivo: 1200.00, consuntivo: null, movimenti: [] },
-            { nome: "Adempimenti fiscali", preventivo: 500.00, consuntivo: null, movimenti: [] }
+            { nome: "Amministrazione fabbricato", preventivo: 1200.00, consuntivo: 1200.00, movimenti: [] },
+            { nome: "Adempimenti fiscali", preventivo: 500.00, consuntivo: 500.00, movimenti: [] }
           ]
         },
         {
-          tabellaId: "prop_civ44", nome: "SPESE PROPRIETA' CIV. 44", preventivo: 150.00, consuntivo: null,
-          voci: [{ nome: "Manutenzioni", preventivo: 150.00, consuntivo: null, movimenti: [] }]
+          tabellaId: "prop_civ44", nome: "SPESE PROPRIETA' CIV. 44", preventivo: 150.00, consuntivo: 150.00,
+          voci: [{ nome: "Manutenzioni", preventivo: 150.00, consuntivo: 150.00, movimenti: [] }]
         },
         {
-          tabellaId: "prop_civ46", nome: "SPESE PROPRIETA' CIV. 46", preventivo: 150.00, consuntivo: null,
-          voci: [{ nome: "Manutenzioni", preventivo: 150.00, consuntivo: null, movimenti: [] }]
+          tabellaId: "prop_civ46", nome: "SPESE PROPRIETA' CIV. 46", preventivo: 150.00, consuntivo: 150.00,
+          voci: [{ nome: "Manutenzioni", preventivo: 150.00, consuntivo: 150.00, movimenti: [] }]
         },
         {
-          tabellaId: "gest_generali", nome: "SPESE GENERALI DI GESTIONE", preventivo: 950.00, consuntivo: null,
+          tabellaId: "gest_generali", nome: "SPESE GENERALI DI GESTIONE", preventivo: 950.00, consuntivo: 950.00,
           voci: [
-            { nome: "Spurgo fosse biologiche", preventivo: 740.00, consuntivo: null, movimenti: [] },
-            { nome: "Servizio reperibilità", preventivo: 60.00, consuntivo: null, movimenti: [] },
-            { nome: "Manutenzioni", preventivo: 150.00, consuntivo: null, movimenti: [] }
+            { nome: "Spurgo fosse biologiche", preventivo: 740.00, consuntivo: 740.00, movimenti: [] },
+            { nome: "Servizio reperibilità", preventivo: 60.00, consuntivo: 60.00, movimenti: [] },
+            { nome: "Manutenzioni", preventivo: 150.00, consuntivo: 150.00, movimenti: [] }
           ]
         },
         {
-          tabellaId: "gest_civ44", nome: "SPESE GESTIONE CIV. 44", preventivo: 150.00, consuntivo: null,
-          voci: [{ nome: "Manutenzioni", preventivo: 150.00, consuntivo: null, movimenti: [] }]
+          tabellaId: "gest_civ44", nome: "SPESE GESTIONE CIV. 44", preventivo: 150.00, consuntivo: 150.00,
+          voci: [{ nome: "Manutenzioni", preventivo: 150.00, consuntivo: 150.00, movimenti: [] }]
         },
         {
-          tabellaId: "gest_civ46", nome: "SPESE GESTIONE CIV. 46", preventivo: 300.00, consuntivo: null,
+          tabellaId: "gest_civ46", nome: "SPESE GESTIONE CIV. 46", preventivo: 300.00, consuntivo: 300.00,
           voci: [
-            { nome: "Acqua", preventivo: 100.00, consuntivo: null, movimenti: [] },
-            { nome: "Manutenzioni", preventivo: 200.00, consuntivo: null, movimenti: [] }
+            { nome: "Acqua", preventivo: 100.00, consuntivo: 100.00, movimenti: [] },
+            { nome: "Manutenzioni", preventivo: 200.00, consuntivo: 200.00, movimenti: [] }
           ]
         },
         {
-          tabellaId: "scala_civ44", nome: "SPESE SCALA CIV. 44", preventivo: 150.00, consuntivo: null,
-          voci: [{ nome: "Manutenzioni", preventivo: 150.00, consuntivo: null, movimenti: [] }]
+          tabellaId: "scala_civ44", nome: "SPESE SCALA CIV. 44", preventivo: 150.00, consuntivo: 150.00,
+          voci: [{ nome: "Manutenzioni", preventivo: 150.00, consuntivo: 150.00, movimenti: [] }]
         },
         {
-          tabellaId: "scala_civ46", nome: "SPESE SCALA CIV. 46", preventivo: 2450.00, consuntivo: null,
+          tabellaId: "scala_civ46", nome: "SPESE SCALA CIV. 46", preventivo: 2450.00, consuntivo: 2450.00,
           voci: [
-            { nome: "Energia elettrica", preventivo: 900.00, consuntivo: null, movimenti: [] },
-            { nome: "Manutenzioni", preventivo: 150.00, consuntivo: null, movimenti: [] },
-            { nome: "Pulizia scala", preventivo: 1400.00, consuntivo: null, movimenti: [] }
+            { nome: "Energia elettrica", preventivo: 900.00, consuntivo: 900.00, movimenti: [] },
+            { nome: "Manutenzioni", preventivo: 150.00, consuntivo: 150.00, movimenti: [] },
+            { nome: "Pulizia scala", preventivo: 1400.00, consuntivo: 1400.00, movimenti: [] }
           ]
         }
       ],

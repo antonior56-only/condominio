@@ -3,7 +3,7 @@
  * Per notificare a tutti i condòmini una nuova versione su GitHub Pages,
  * incrementa semplicemente APP_VERSION ad ogni aggiornamento pubblicato.
  */
-const APP_VERSION = "2026.12.28-v9";
+const APP_VERSION = "2026.12.28-v10";
 const CACHE_NAME = `condocheck-cache-${APP_VERSION}`;
 
 const CORE_ASSETS = [

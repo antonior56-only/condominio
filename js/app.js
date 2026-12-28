@@ -3,7 +3,7 @@
  * Build Pubblica GDPR Anonimizzata con sblocco Area Condòmini (AES-256-CBC / PBKDF2)
  */
 (function () {
-  const STORAGE_DATA_KEY = "condocheck_terminal_data_v4";
+  const STORAGE_DATA_KEY = "condocheck_terminal_data_v5";
   const STORAGE_PREFS_KEY = "condocheck_terminal_prefs_v2";
 
   let appData = null;
