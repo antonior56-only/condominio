@@ -1729,7 +1729,7 @@
         </div>
 
         <div class="table-wrap" style="margin-bottom:18px">
-          <table>
+          <table class="sticky-col-2">
             <thead>
               <tr>
                 <th>Voce Ricorrente</th>
@@ -1793,13 +1793,12 @@
           </div>
         </div>
         <div class="table-wrap">
-          <table>
+          <table class="sticky-col-1">
             <thead>
               <tr>
                 <th>Categoria / Tabella</th>
                 ${sorted.map(e => `<th class="num">${esc(e.anno)}<br><span style="font-weight:400;text-transform:none">${e.tipo === "consuntivo" ? "Consuntivo" : "Preventivo"}</span></th>`).join("")}
-                ${lastTwo ? `<th class="num">Δ ${esc(shortAnno(lastTwo[0].anno))} → ${esc(shortAnno(lastTwo[1].anno))}<br><span style="font-weight:400;text-transform:none">ultimo anno</span></th>` : ""}
-                ${firstLast ? `<th class="num">Δ ${esc(shortAnno(firstLast[0].anno))} → ${esc(shortAnno(firstLast[1].anno))}<br><span style="font-weight:400;text-transform:none">intero periodo</span></th>` : ""}
+                ${lastTwo ? `<th class="num">Δ vs anno prec.<br><span style="font-weight:400;text-transform:none">${esc(shortAnno(lastTwo[0].anno))} → ${esc(shortAnno(lastTwo[1].anno))}</span></th>` : ""}
               </tr>
             </thead>
             <tbody>
@@ -1817,13 +1816,11 @@
                   return CondoAudit.round2(raw * mult);
                 });
                 const varLastCell = lastTwo ? deltaCellHtml(vals[vals.length - 2], vals[vals.length - 1]) : "";
-                const varTotCell = firstLast ? deltaCellHtml(vals[0], vals[vals.length - 1]) : "";
                 return `
                   <tr>
                     <td><strong>${esc(t.nome)}</strong></td>
                     ${vals.map(v => `<td class="num ${v < 0 ? "text-ok" : ""}">${v !== 0 ? fmt(v) : "—"}</td>`).join("")}
                     ${varLastCell}
-                    ${varTotCell}
                   </tr>
                 `;
               }).join("")}
@@ -1839,13 +1836,11 @@
                   return `<td class="num">${fmt(e.tipo === "consuntivo" ? e.totaleConsuntivo : e.totalePreventivo)}</td>`;
                 }).join("")}
                 ${(() => {
+                  if (!lastTwo) return "";
                   const calcTot = (e) => state.civico !== "ALL"
                     ? CondoAudit.sum((e.ripartoDichiarato || []).filter(r => civIds.has(r.unitaId)).map(r => r.totaleUnita))
                     : (e.tipo === "consuntivo" ? e.totaleConsuntivo : e.totalePreventivo);
-                  let html = "";
-                  if (lastTwo) html += deltaCellHtml(calcTot(lastTwo[0]), calcTot(lastTwo[1]));
-                  if (firstLast) html += deltaCellHtml(calcTot(firstLast[0]), calcTot(firstLast[1]));
-                  return html;
+                  return deltaCellHtml(calcTot(lastTwo[0]), calcTot(lastTwo[1]));
                 })()}
               </tr>
             </tfoot>
@@ -1861,14 +1856,13 @@
           </div>
         </div>
         <div class="table-wrap">
-          <table>
+          <table class="sticky-col-unit">
             <thead>
               <tr>
                 <th>Unità</th>
                 <th>Condomino</th>
                 ${sorted.map(e => `<th class="num">${esc(e.anno)} (${e.tipo === "consuntivo" ? "Cons." : "Prev."})</th>`).join("")}
-                ${lastTwo ? `<th class="num">Δ ${esc(shortAnno(lastTwo[0].anno))} → ${esc(shortAnno(lastTwo[1].anno))}</th>` : ""}
-                ${firstLast ? `<th class="num">Δ ${esc(shortAnno(firstLast[0].anno))} → ${esc(shortAnno(firstLast[1].anno))}</th>` : ""}
+                ${lastTwo ? `<th class="num">Δ vs anno prec.<br><span style="font-weight:400;text-transform:none">${esc(shortAnno(lastTwo[0].anno))} → ${esc(shortAnno(lastTwo[1].anno))}</span></th>` : ""}
               </tr>
             </thead>
             <tbody>
@@ -1883,7 +1877,6 @@
                     <td>${esc(displayName(u.id, "P", u.proprietario))}</td>
                     ${vals.map(v => `<td class="num">${fmt(v)}</td>`).join("")}
                     ${lastTwo ? deltaCellHtml(vals[vals.length - 2], vals[vals.length - 1]) : ""}
-                    ${firstLast ? deltaCellHtml(vals[0], vals[vals.length - 1]) : ""}
                   </tr>
                 `;
               }).join("")}
