@@ -873,6 +873,115 @@ window.CONDO_INITIAL_DATA = {
     },
 
     {
+      id: "2024-2025-ord",
+      anno: "2024-2025",
+      tipo: "preventivo",
+      gestione: "Ordinaria",
+      dal: "2024-09-01",
+      al: "2025-08-31",
+      totalePreventivo: 10000.00,
+      totaleConsuntivo: null,
+      totaleSpesePersonali: 0.00,
+      totaleGenerale: 10000.00,
+      millesimiOverride: { parti_uguali: { "10": 1 } },
+      notaContinuita: "Il Saldo Precedente (-2.609,77 €) deriva dal Bilancio Consuntivo 2023/2024 approvato in assemblea il 03/10/2024 (non ancora presente nei PDF caricati).",
+      categorie: [
+        {
+          tabellaId: "prop_generali", nome: "SPESE DI PROPRIETA' GENERALI", preventivo: 2610.00, consuntivo: null,
+          voci: [
+            { nome: "Assicurazione fabbricato", preventivo: 1660.00, consuntivo: null, movimenti: [] },
+            { nome: "Manutenzioni proprietà", preventivo: 800.00, consuntivo: null, movimenti: [] },
+            { nome: "Oneri bancari Credem", preventivo: 150.00, consuntivo: null, movimenti: [] }
+          ]
+        },
+        {
+          tabellaId: "parti_uguali", nome: "SPESE PROPRIETA' PARTI UGUALI", preventivo: 1720.00, consuntivo: null,
+          voci: [
+            { nome: "Amministrazione fabbricato", preventivo: 1220.00, consuntivo: null, movimenti: [] },
+            { nome: "Adempimenti fiscali", preventivo: 500.00, consuntivo: null, movimenti: [] }
+          ]
+        },
+        {
+          tabellaId: "prop_civ44", nome: "SPESE PROPRIETA' CIV. 44", preventivo: 350.00, consuntivo: null,
+          voci: [{ nome: "Manutenzioni", preventivo: 350.00, consuntivo: null, movimenti: [] }]
+        },
+        {
+          tabellaId: "prop_civ46", nome: "SPESE PROPRIETA' CIV. 46", preventivo: 600.00, consuntivo: null,
+          voci: [{ nome: "Manutenzioni", preventivo: 600.00, consuntivo: null, movimenti: [] }]
+        },
+        {
+          tabellaId: "gest_generali", nome: "SPESE GENERALI DI GESTIONE", preventivo: 1020.00, consuntivo: null,
+          voci: [
+            { nome: "Spurgo fosse biologiche", preventivo: 750.00, consuntivo: null, movimenti: [] },
+            { nome: "Servizio reperibilità", preventivo: 70.00, consuntivo: null, movimenti: [] },
+            { nome: "Manutenzioni", preventivo: 200.00, consuntivo: null, movimenti: [] }
+          ]
+        },
+        {
+          tabellaId: "gest_civ46", nome: "SPESE GESTIONE CIV. 46", preventivo: 1050.00, consuntivo: null,
+          voci: [
+            { nome: "Acqua", preventivo: 100.00, consuntivo: null, movimenti: [] },
+            { nome: "Manutenzioni", preventivo: 200.00, consuntivo: null, movimenti: [] },
+            { nome: "Manutenzione del verde", preventivo: 750.00, consuntivo: null, movimenti: [] }
+          ]
+        },
+        {
+          tabellaId: "scala_civ44", nome: "SPESE SCALA CIV. 44", preventivo: 150.00, consuntivo: null,
+          voci: [{ nome: "Manutenzioni", preventivo: 150.00, consuntivo: null, movimenti: [] }]
+        },
+        {
+          tabellaId: "scala_civ46", nome: "SPESE SCALA CIV. 46", preventivo: 2500.00, consuntivo: null,
+          voci: [
+            { nome: "Energia elettrica", preventivo: 900.00, consuntivo: null, movimenti: [] },
+            { nome: "Manutenzioni", preventivo: 200.00, consuntivo: null, movimenti: [] },
+            { nome: "Pulizia scala", preventivo: 1400.00, consuntivo: null, movimenti: [] }
+          ]
+        }
+      ],
+      spesePersonali: [],
+      ripartoDichiarato: [
+        { unitaId: "1", ruolo: "P", nome: "Unità 1", quote: { prop_generali: 334.08, parti_uguali: 172.00, prop_civ44: 166.60, gest_generali: 130.56, scala_civ44: 67.65 }, arr: 0, spPers: 0, totaleUnita: 870.89, saldoPrec: -1872.40, anticipiPagati: 0, saldoFinale: -1001.51 },
+        { unitaId: "2", ruolo: "P", nome: "Unità 2", quote: { prop_generali: 307.98, parti_uguali: 172.00, prop_civ46: 97.20, gest_generali: 120.36, gest_civ46: 170.10, scala_civ46: 295.00 }, arr: 0, spPers: 0, totaleUnita: 1162.64, saldoPrec: 34.30, anticipiPagati: 0, saldoFinale: 1196.94 },
+        { unitaId: "3", ruolo: "P", nome: "Unità 3", quote: { prop_generali: 156.60, parti_uguali: 172.00, prop_civ46: 49.20, gest_generali: 61.20, gest_civ46: 86.10, scala_civ46: 90.00 }, arr: 0, spPers: 0, totaleUnita: 615.10, saldoPrec: 24.20, anticipiPagati: 0, saldoFinale: 639.30 },
+        { unitaId: "4", ruolo: "P", nome: "Unità 4", quote: { prop_generali: 253.17, parti_uguali: 172.00, prop_civ46: 79.20, gest_generali: 98.94, gest_civ46: 138.60, scala_civ46: 312.50 }, arr: 0, spPers: 0, totaleUnita: 1054.41, saldoPrec: 25.09, anticipiPagati: 0, saldoFinale: 1079.50 },
+        { unitaId: "5", ruolo: "P", nome: "Unità 5", quote: { prop_generali: 208.80, parti_uguali: 172.00, prop_civ46: 66.00, gest_generali: 81.60, gest_civ46: 115.50, scala_civ46: 202.50 }, arr: 0, spPers: 0, totaleUnita: 846.40, saldoPrec: 23.71, anticipiPagati: 0, saldoFinale: 870.11 },
+        { unitaId: "6", ruolo: "P", nome: "Unità 6", quote: { prop_generali: 336.69, parti_uguali: 172.00, prop_civ46: 105.00, gest_generali: 131.58, gest_civ46: 183.75, scala_civ46: 567.50 }, arr: 0, spPers: 0, totaleUnita: 1496.52, saldoPrec: 27.01, anticipiPagati: 0, saldoFinale: 1523.53 },
+        { unitaId: "7", ruolo: "P", nome: "Unità 7 (P)", quote: { prop_generali: 261.00, parti_uguali: 172.00, prop_civ46: 81.60 }, arr: 0, spPers: 0, totaleUnita: 514.60, saldoPrec: 76.53, anticipiPagati: 0, saldoFinale: 591.13 },
+        { unitaId: "7", ruolo: "I", nome: "Unità 7 (I)", quote: { gest_generali: 102.00, gest_civ46: 142.80, scala_civ46: 405.00 }, arr: 0, spPers: 0, totaleUnita: 649.80, saldoPrec: -53.78, anticipiPagati: 0, saldoFinale: 596.02 },
+        { unitaId: "8", ruolo: "P", nome: "Unità 8", quote: { prop_generali: 362.79, parti_uguali: 172.00, prop_civ44: 183.40, gest_generali: 141.78, scala_civ44: 82.35 }, arr: 0, spPers: 0, totaleUnita: 942.32, saldoPrec: -928.37, anticipiPagati: 0, saldoFinale: 13.95 },
+        { unitaId: "9", ruolo: "P", nome: "Unità 9", quote: { prop_generali: 93.96, parti_uguali: 172.00, prop_civ46: 29.40, gest_generali: 36.72, gest_civ46: 51.45, scala_civ46: 270.00 }, arr: 0, spPers: 0, totaleUnita: 653.53, saldoPrec: 4.54, anticipiPagati: 0, saldoFinale: 658.07 },
+        { unitaId: "10", ruolo: "P", nome: "Unità 10", quote: { prop_generali: 294.93, parti_uguali: 172.00, prop_civ46: 92.40, gest_generali: 115.26, gest_civ46: 161.70, scala_civ46: 357.50 }, arr: 0, spPers: 0, totaleUnita: 1193.79, saldoPrec: 29.40, anticipiPagati: 0, saldoFinale: 1223.19 }
+      ],
+      totaliRipartoDichiarato: {
+        totaleUnita: 10000.00,
+        saldoPrec: -2609.77,
+        anticipiPagati: 0,
+        saldoFinale: 7390.23
+      },
+      rate: {
+        scadenze: [
+          { numero: 1, data: "2024-10-31", percentuale: 50, nota: "Saldo prec. accorpato a Rata 1" },
+          { numero: 2, data: "2025-03-31", percentuale: 50, nota: "" }
+        ],
+        righe: [
+          { unitaId: "1", ruolo: "P", nome: "Unità 1", totalePreventivo: 870.89, saldoPrec: -1872.40, totaleDovuto: -1001.51, rata1: -1001.51, rata2: 0.00 },
+          { unitaId: "2", ruolo: "P", nome: "Unità 2", totalePreventivo: 1162.64, saldoPrec: 34.30, totaleDovuto: 1196.94, rata1: 615.94, rata2: 581.00 },
+          { unitaId: "3", ruolo: "P", nome: "Unità 3", totalePreventivo: 615.10, saldoPrec: 24.20, totaleDovuto: 639.30, rata1: 331.30, rata2: 308.00 },
+          { unitaId: "4", ruolo: "P", nome: "Unità 4", totalePreventivo: 1054.41, saldoPrec: 25.09, totaleDovuto: 1079.50, rata1: 552.50, rata2: 527.00 },
+          { unitaId: "5", ruolo: "P", nome: "Unità 5", totalePreventivo: 846.40, saldoPrec: 23.71, totaleDovuto: 870.11, rata1: 447.11, rata2: 423.00 },
+          { unitaId: "6", ruolo: "P", nome: "Unità 6", totalePreventivo: 1496.52, saldoPrec: 27.01, totaleDovuto: 1523.53, rata1: 775.53, rata2: 748.00 },
+          { unitaId: "7", ruolo: "P", nome: "Unità 7 (P)", totalePreventivo: 514.60, saldoPrec: 76.53, totaleDovuto: 591.13, rata1: 334.13, rata2: 257.00 },
+          { unitaId: "7", ruolo: "I", nome: "Unità 7 (I)", totalePreventivo: 649.80, saldoPrec: -53.78, totaleDovuto: 596.02, rata1: 271.02, rata2: 325.00 },
+          { unitaId: "8", ruolo: "P", nome: "Unità 8", totalePreventivo: 942.32, saldoPrec: -928.37, totaleDovuto: 13.95, rata1: 0.00, rata2: 13.95 },
+          { unitaId: "9", ruolo: "P", nome: "Unità 9", totalePreventivo: 653.53, saldoPrec: 4.54, totaleDovuto: 658.07, rata1: 331.07, rata2: 327.00 },
+          { unitaId: "10", ruolo: "P", nome: "Unità 10", totalePreventivo: 1193.79, saldoPrec: 29.40, totaleDovuto: 1223.19, rata1: 626.19, rata2: 597.00 }
+        ],
+        totali: { totalePreventivo: 10000.00, saldoPrec: -2609.77, totaleDovuto: 7390.23, rata1: 3283.28, rata2: 4106.95 }
+      },
+      bilancioPatrimoniale: null
+    },
+
+    {
       id: "2025-2026-ord",
       anno: "2025-2026",
       tipo: "consuntivo",

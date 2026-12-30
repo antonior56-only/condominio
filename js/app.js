@@ -3,7 +3,7 @@
  * Build Pubblica GDPR Anonimizzata con sblocco Area Condòmini (AES-256-CBC / PBKDF2)
  */
 (function () {
-  const STORAGE_DATA_KEY = "condocheck_terminal_data_v5";
+  const STORAGE_DATA_KEY = "condocheck_terminal_data_v6";
   const STORAGE_PREFS_KEY = "condocheck_terminal_prefs_v2";
 
   let appData = null;
@@ -2048,7 +2048,7 @@
               <thead><tr><th>Esercizio</th><th>Tipo</th><th class="num">Totale</th><th class="num">Azione</th></tr></thead>
               <tbody>
                 ${[...appData.esercizi].sort((a, b) => b.anno.localeCompare(a.anno)).map(e => {
-                  const isBase = ["2021-2022-ord", "2022-2023-ord", "2023-2024-ord", "2025-2026-ord", "2026-2027-ord"].includes(e.id);
+                  const isBase = ["2021-2022-ord", "2022-2023-ord", "2023-2024-ord", "2024-2025-ord", "2025-2026-ord", "2026-2027-ord"].includes(e.id);
                   const tot = e.tipo === "consuntivo" ? e.totaleConsuntivo : e.totalePreventivo;
                   return `
                     <tr>
