@@ -401,11 +401,74 @@ window.CondoCharts = (function () {
     });
   }
 
+  /**
+   * Grafico a linee multi-anno per singole voci ricorrenti (Importi € o Indice Base 100)
+   */
+  function renderRecurringVoicesChart(canvasId, labels, seriesList, mode) {
+    if (!window.Chart) return;
+    destroy(canvasId);
+    const ctx = document.getElementById(canvasId);
+    if (!ctx) return;
+
+    const isBase100 = mode === "base100";
+    const datasets = seriesList.map((s, idx) => {
+      let dataVals = s.values;
+      if (isBase100) {
+        const firstPos = s.values.find(v => v > 0);
+        dataVals = s.values.map(v => (firstPos && v > 0) ? Math.round((v / firstPos) * 1000) / 10 : null);
+      }
+      const color = PALETTE[idx % PALETTE.length];
+      return {
+        label: s.label,
+        data: dataVals,
+        borderColor: color,
+        backgroundColor: color,
+        borderWidth: 2.5,
+        pointRadius: 4,
+        tension: 0.22,
+        fill: false,
+        spanGaps: true
+      };
+    });
+
+    instances[canvasId] = new Chart(ctx, {
+      type: "line",
+      data: { labels, datasets },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11.5 } } },
+          tooltip: {
+            callbacks: {
+              label: (i) => {
+                if (i.raw === null || i.raw === undefined) return "";
+                return isBase100
+                  ? ` ${i.dataset.label}: ${Number(i.raw).toFixed(1)} (Base 100)`
+                  : ` ${i.dataset.label}: ${Number(i.raw).toLocaleString("it-IT", { minimumFractionDigits: 2 })} €`;
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: !isBase100,
+            ticks: {
+              callback: (v) => isBase100 ? v : v.toLocaleString("it-IT") + " €"
+            }
+          }
+        }
+      }
+    });
+  }
+
   return {
     renderCategoryDoughnut,
     renderPrevVsConsBar,
     renderStoricoTrend,
     renderStoricoCategorie,
-    renderCashFlowChart
+    renderCashFlowChart,
+    renderRecurringVoicesChart
   };
 })();

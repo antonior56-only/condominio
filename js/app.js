@@ -25,6 +25,9 @@
       detrazionePct: 50
     },
     quorumTipo: "straord",
+    recurringSelected: ["assicurazione", "pulizia", "amministrazione", "energia"],
+    recurringMode: "eur",
+    recurringSort: "peso",
     // Stato presenze/voti per le 9 teste (G1..G9)
     quorumVoti: {
       G1: { presenza: "presente", voto: "fav" },
@@ -1511,6 +1514,115 @@
     });
   }
 
+  // ==================== STATISTICHE SPESE RICORRENTI ====================
+  const RECURRING_VOICES = [
+    { id: "assicurazione", label: "Assicurazione fabbricato", tipo: "Fissa", match: /assicurazione/i },
+    { id: "pulizia", label: "Pulizia scala", tipo: "Fissa", match: /pulizia\s+scal/i },
+    { id: "amministrazione", label: "Amministrazione fabbricato", tipo: "Fissa", match: /amministrazione\s+fabbricato/i },
+    { id: "energia", label: "Energia elettrica", tipo: "Variabile", match: /energia\s+elettrica/i },
+    { id: "spurgo", label: "Spurgo fosse biologiche", tipo: "Variabile", match: /spurgo/i },
+    { id: "verde", label: "Manutenzione del verde", tipo: "Variabile", match: /verde/i },
+    { id: "fiscali", label: "Adempimenti fiscali & Privacy", tipo: "Fissa", match: /adempimenti\s+fiscali/i },
+    { id: "banca", label: "Oneri bancari Credem", tipo: "Fissa", match: /oneri\s+bancari/i },
+    { id: "acqua", label: "Acqua", tipo: "Variabile", match: /^acqua$/i },
+    { id: "reperibilita", label: "Servizio reperibilità H24", tipo: "Fissa", match: /reperibilit/i }
+  ];
+
+  function computeRecurringStats(sortedEsercizi) {
+    const labels = sortedEsercizi.map(e => `${e.anno} (${e.tipo === "consuntivo" ? "Cons." : "Prev."})`);
+    const totScopePerYear = sortedEsercizi.map(e => {
+      if (state.unitaId !== "ALL") {
+        return CondoAudit.sum((e.ripartoDichiarato || []).filter(r => r.unitaId === state.unitaId).map(r => r.totaleUnita));
+      }
+      if (state.civico !== "ALL") {
+        const civIds = getFilteredUnitIds();
+        return CondoAudit.sum((e.ripartoDichiarato || []).filter(r => civIds.has(r.unitaId)).map(r => r.totaleUnita));
+      }
+      return e.tipo === "consuntivo" ? Number(e.totaleConsuntivo || 0) : Number(e.totalePreventivo || 0);
+    });
+
+    const stats = RECURRING_VOICES.map(def => {
+      const values = [];
+      const prevConsDiffs = [];
+
+      sortedEsercizi.forEach(e => {
+        let sumVal = 0;
+        let sumPrev = 0;
+        let sumCons = 0;
+        let hasConsVsPrev = false;
+
+        (e.categorie || []).forEach(cat => {
+          if (!isTabellaForCivico(cat.tabellaId, state.civico)) return;
+          const mult = getScopeMultiplierForTable(e, cat.tabellaId);
+          if (mult <= 0) return;
+
+          (cat.voci || []).forEach(v => {
+            if (/stornat|2019-2022/i.test(v.nome || "")) return;
+            if (!def.match.test(v.nome || "")) return;
+            const raw = e.tipo === "consuntivo" ? Number(v.consuntivo || 0) : Number(v.preventivo || 0);
+            sumVal += raw * mult;
+
+            if (e.tipo === "consuntivo" && e.anno !== "2023-2024" && Number(v.preventivo || 0) > 0 && v.consuntivo !== null) {
+              sumPrev += Number(v.preventivo || 0) * mult;
+              sumCons += Number(v.consuntivo || 0) * mult;
+              hasConsVsPrev = true;
+            }
+          });
+        });
+
+        values.push(CondoAudit.round2(sumVal));
+        if (hasConsVsPrev) {
+          prevConsDiffs.push(CondoAudit.round2(sumCons - sumPrev));
+        }
+      });
+
+      const nonZero = values.map((v, idx) => ({ v, anno: sortedEsercizi[idx].anno })).filter(x => x.v !== 0);
+      if (nonZero.length === 0) return null;
+
+      const media = CondoAudit.round2(values.reduce((a, b) => a + b, 0) / values.length);
+      const mensile = CondoAudit.round2(media / 12);
+      const minObj = nonZero.reduce((a, b) => (b.v < a.v ? b : a));
+      const maxObj = nonZero.reduce((a, b) => (b.v > a.v ? b : a));
+
+      const firstPos = nonZero.find(x => x.v > 0);
+      const lastVal = values[values.length - 1];
+      const varPct = (firstPos && firstPos.v > 0 && lastVal > 0)
+        ? CondoAudit.round2(((lastVal - firstPos.v) / firstPos.v) * 100)
+        : null;
+
+      const avgTotScope = totScopePerYear.reduce((a, b) => a + b, 0) / Math.max(1, totScopePerYear.length);
+      const pesoPct = avgTotScope > 0 ? CondoAudit.round2((media / avgTotScope) * 100) : 0;
+
+      const avgPrevConsDiff = prevConsDiffs.length > 0
+        ? CondoAudit.round2(prevConsDiffs.reduce((a, b) => a + b, 0) / prevConsDiffs.length)
+        : null;
+
+      return {
+        ...def,
+        values,
+        media,
+        mensile,
+        minObj,
+        maxObj,
+        firstVal: firstPos ? firstPos.v : 0,
+        lastVal,
+        varPct,
+        pesoPct,
+        avgPrevConsDiff
+      };
+    }).filter(Boolean);
+
+    // Calcolo Fisse vs Variabili sull'ultimo esercizio (e media)
+    const lastIdx = sortedEsercizi.length - 1;
+    const totLast = totScopePerYear[lastIdx] || 0;
+    const fisseLast = CondoAudit.round2(stats.filter(s => s.tipo === "Fissa").reduce((a, s) => a + Math.max(0, s.values[lastIdx] || 0), 0));
+    const varLast = CondoAudit.round2(Math.max(0, totLast - fisseLast));
+    const fissePct = totLast > 0 ? CondoAudit.round2((fisseLast / totLast) * 100) : 0;
+    const varPctSplit = CondoAudit.round2(100 - fissePct);
+
+    return { labels, stats, totLast, fisseLast, varLast, fissePct, varPctSplit, lastAnno: sortedEsercizi[lastIdx]?.anno || "" };
+  }
+
   // ==================== TAB 6: STORICO & ANALISI ====================
   function renderStorico() {
     const el = document.getElementById("tab-storico");
@@ -1522,6 +1634,24 @@
     const scopeTitle = state.unitaId !== "ALL"
       ? `— Unità ${esc(state.unitaId)}`
       : (state.civico !== "ALL" ? `— Civ. ${esc(state.civico)}` : "— Totale Condominio");
+
+    const rec = computeRecurringStats(sorted);
+    // Assicura che ci siano voci selezionate valide per lo scope corrente
+    const validIds = new Set(rec.stats.map(s => s.id));
+    let activeRecIds = state.recurringSelected.filter(id => validIds.has(id));
+    if (activeRecIds.length === 0 && rec.stats.length > 0) {
+      activeRecIds = rec.stats.slice(0, 4).map(s => s.id);
+      state.recurringSelected = activeRecIds;
+    }
+
+    const sortedStats = [...rec.stats].sort((a, b) => {
+      if (state.recurringSort === "rincaro") return (b.varPct ?? -999) - (a.varPct ?? -999);
+      if (state.recurringSort === "media") return b.media - a.media;
+      return b.pesoPct - a.pesoPct;
+    });
+
+    const topRincaro = [...rec.stats].filter(s => s.varPct !== null).sort((a, b) => b.varPct - a.varPct)[0];
+    const topPeso = [...rec.stats].sort((a, b) => b.pesoPct - a.pesoPct)[0];
 
     el.innerHTML = `
       <div class="grid-2">
@@ -1543,6 +1673,105 @@
           </div>
           <div class="chart-box"><canvas id="chart-storico-cat"></canvas></div>
         </div>
+      </div>
+
+      <!-- NUOVO BLOCCO: STATISTICHE SPESE RICORRENTI (1 + 2 + 4) -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Statistiche Spese Ricorrenti Principali ${scopeTitle}</h3>
+            <p class="card-desc">Analisi 2021–2027 delle voci che si ripetono ogni anno: media, min/max, costo mensile, rincari e scostamento medio tra preventivo e consuntivo.</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <label for="select-rec-sort" style="font-size:12px;font-weight:600;color:var(--text-muted)">Ordina per:</label>
+            <select id="select-rec-sort" class="select-field" style="padding:5px 9px;font-size:12.5px">
+              <option value="peso" ${state.recurringSort === "peso" ? "selected" : ""}>Peso % sul bilancio</option>
+              <option value="rincaro" ${state.recurringSort === "rincaro" ? "selected" : ""}>Top rincari (% 2021→27)</option>
+              <option value="media" ${state.recurringSort === "media" ? "selected" : ""}>Media annua (€)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="recon-grid">
+          <div class="recon-box">
+            <div class="recon-lbl">Spese Fisse Strutturali (${esc(rec.lastAnno)})</div>
+            <div class="recon-val">${rec.fissePct.toFixed(1)}% <span style="font-size:13px;font-weight:600;color:var(--text-muted)">(${fmt(rec.fisseLast)})</span></div>
+            <div class="recon-sub">Assicurazione, Amministrazione, Pulizie, Fiscali, Banca, Reperib.</div>
+          </div>
+          <div class="recon-box">
+            <div class="recon-lbl">Variabili &amp; Manutenzioni (${esc(rec.lastAnno)})</div>
+            <div class="recon-val">${rec.varPctSplit.toFixed(1)}% <span style="font-size:13px;font-weight:600;color:var(--text-muted)">(${fmt(rec.varLast)})</span></div>
+            <div class="recon-sub">Luce, Acqua, Verde, Spurgo, Manutenzioni ordinarie</div>
+          </div>
+          ${topPeso ? `
+          <div class="recon-box">
+            <div class="recon-lbl">Voce più pesante</div>
+            <div class="recon-val" style="font-size:16px">${esc(topPeso.label)}</div>
+            <div class="recon-sub">Media ${fmt(topPeso.media)}/anno (<strong>${topPeso.pesoPct.toFixed(1)}%</strong> del totale)</div>
+          </div>` : ""}
+          ${topRincaro ? `
+          <div class="recon-box" style="background:var(--warn-soft);border-color:#fde68a">
+            <div class="recon-lbl">Maggiore Rincaro Storico</div>
+            <div class="recon-val text-warn" style="font-size:16px">${esc(topRincaro.label)} (${topRincaro.varPct > 0 ? "+" : ""}${topRincaro.varPct.toFixed(1)}%)</div>
+            <div class="recon-sub">Da ${fmt(topRincaro.firstVal)} a ${fmt(topRincaro.lastVal)}</div>
+          </div>` : ""}
+        </div>
+
+        <div class="table-wrap" style="margin-bottom:18px">
+          <table>
+            <thead>
+              <tr>
+                <th>Voce Ricorrente</th>
+                <th>Tipo</th>
+                <th class="num">Media / Anno</th>
+                <th class="num">Costo / Mese</th>
+                <th class="num">Peso %</th>
+                <th class="num">Min → Max</th>
+                <th class="num">Trend 2021→27</th>
+                <th class="num">Scost. Medio Cons-Prev</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${sortedStats.map(s => {
+                const varCls = s.varPct === null ? "text-muted" : (s.varPct >= 15 ? "text-err" : (s.varPct > 0 ? "text-warn" : "text-ok"));
+                const varTxt = s.varPct === null ? "—" : `${s.varPct > 0 ? "+" : ""}${s.varPct.toFixed(1)}%`;
+                const scostCls = s.avgPrevConsDiff === null ? "text-muted" : (s.avgPrevConsDiff > 20 ? "text-err" : (s.avgPrevConsDiff < -20 ? "text-ok" : "text-muted"));
+                const scostTxt = s.avgPrevConsDiff === null ? "—" : fmtSigned(s.avgPrevConsDiff);
+                return `
+                  <tr>
+                    <td><strong>${esc(s.label)}</strong></td>
+                    <td><span class="badge-count ${s.tipo === "Fissa" ? "badge-info" : "badge-ok"}">${esc(s.tipo)}</span></td>
+                    <td class="num"><strong>${fmt(s.media)}</strong></td>
+                    <td class="num text-muted">${fmt(s.mensile)}</td>
+                    <td class="num">${s.pesoPct.toFixed(1)}%</td>
+                    <td class="num" style="font-size:12px">${fmt(s.minObj.v)} <span class="text-muted">(${esc(s.minObj.anno.slice(2, 4))})</span> → ${fmt(s.maxObj.v)} <span class="text-muted">(${esc(s.maxObj.anno.slice(2, 4))})</span></td>
+                    <td class="num ${varCls}"><strong>${varTxt}</strong></td>
+                    <td class="num ${scostCls}" title="Positivo = spesa media superiore al preventivo; Negativo = risparmio medio">${scostTxt}</td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card-header" style="margin-bottom:8px">
+          <div>
+            <h4 style="margin:0;font-size:14.5px">Confronto Andamento per Singola Voce ${scopeTitle}</h4>
+            <p class="card-desc">Clicca sulle voci per aggiungerle o rimuoverle dal grafico. Usa <strong>Base 100</strong> per confrontare la velocità di crescita %.</p>
+          </div>
+          <div class="mode-switch" role="group" aria-label="Modalità grafico voci">
+            <button type="button" id="btn-rec-eur" class="${state.recurringMode === "eur" ? "active" : ""}">Importi (€)</button>
+            <button type="button" id="btn-rec-b100" class="${state.recurringMode === "base100" ? "active" : ""}">Base 100 (%)</button>
+          </div>
+        </div>
+        <div class="chip-bar">
+          ${rec.stats.map(s => `
+            <button type="button" class="voice-chip ${activeRecIds.includes(s.id) ? "active" : ""}" data-vid="${esc(s.id)}">
+              ${activeRecIds.includes(s.id) ? "✓ " : ""}${esc(s.label)}
+            </button>
+          `).join("")}
+        </div>
+        <div class="chart-box"><canvas id="chart-recurring-voices"></canvas></div>
       </div>
 
       <div class="card">
@@ -1661,6 +1890,38 @@
 
     CondoCharts.renderStoricoTrend("chart-storico-trend", appData.esercizi, state.unitaId, appData, state.civico);
     CondoCharts.renderStoricoCategorie("chart-storico-cat", appData.esercizi, appData, state.civico);
+    CondoCharts.renderRecurringVoicesChart(
+      "chart-recurring-voices",
+      rec.labels,
+      rec.stats.filter(s => activeRecIds.includes(s.id)),
+      state.recurringMode
+    );
+
+    document.getElementById("select-rec-sort")?.addEventListener("change", (ev) => {
+      state.recurringSort = ev.target.value;
+      renderStorico();
+    });
+    document.getElementById("btn-rec-eur")?.addEventListener("click", () => {
+      state.recurringMode = "eur";
+      renderStorico();
+    });
+    document.getElementById("btn-rec-b100")?.addEventListener("click", () => {
+      state.recurringMode = "base100";
+      renderStorico();
+    });
+    document.querySelectorAll(".voice-chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const vid = btn.dataset.vid;
+        if (state.recurringSelected.includes(vid)) {
+          if (state.recurringSelected.length > 1) {
+            state.recurringSelected = state.recurringSelected.filter(x => x !== vid);
+          }
+        } else {
+          state.recurringSelected = [...state.recurringSelected, vid];
+        }
+        renderStorico();
+      });
+    });
   }
 
   // ==================== TAB 7: CONTATTI AMMINISTRATORE ====================
@@ -2102,7 +2363,7 @@
           <summary class="cat-summary"><span>7. Storico &amp; Analisi e + Aggiungi Storico</span></summary>
           <div class="cat-details" style="font-size:13.5px">
             <ul style="margin:0;padding-left:18px;line-height:1.7">
-              <li><strong>Storico &amp; Analisi</strong>: confronta graficamente e numericamente tutti gli esercizi archiviati (dal 2022-2023 al 2026-2027), sia per totale condominio sia per singola unità, con le variazioni percentuali dell'ultimo periodo.</li>
+              <li><strong>Storico &amp; Analisi + Statistiche Spese Ricorrenti</strong>: confronta graficamente e numericamente tutti gli esercizi archiviati (dal <strong>2021-2022</strong> al <strong>2026-2027</strong>), sia per totale condominio, sia per civico o singola unità. Include il cruscotto dedicato alle <strong>voci ricorrenti principali</strong> (media annua, costo mensile, min/max, peso %, rincaro storico, divisione <em>Fisse vs Variabili</em>, scostamento medio Preventivo/Consuntivo e grafico a linee selezionabile con vista <strong>Importi €</strong> o <strong>Base 100</strong>).</li>
               <li><strong>Importazione PDF Studio Logica 2</strong> (in <em>+ Aggiungi Storico</em>): trascina o seleziona un PDF <code>SPESE CONS.</code> o <code>SPESE PREV.</code> degli anni precedenti; l'app estrae i totali direttamente nel browser e precompila il modulo di inserimento.</li>
               <li><strong>Inserimento manuale &amp; Condivisione JSON</strong>: puoi inserire qualsiasi esercizio storico o straordinario; le aggiunte restano salvate nel tuo browser. Per condividerle con tutti gli altri condòmini su GitHub Pages, clicca <strong>Esporta Archivio JSON</strong> (sempre anonimizzato) e aggiorna <code>data/initial-data.js</code> nel repository.</li>
             </ul>

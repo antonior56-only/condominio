@@ -689,6 +689,53 @@ tfoot td {
 .progress-fill.ok { background: var(--ok); }
 .progress-fill.err { background: var(--err); }
 
+/* Recurring voices chips & mode switch */
+.chip-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.voice-chip {
+  border: 1px solid var(--border-strong);
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+.voice-chip:hover { border-color: var(--primary); color: var(--primary); }
+.voice-chip.active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.mode-switch {
+  display: inline-flex;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--surface-alt);
+}
+.mode-switch button {
+  border: none;
+  background: transparent;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-family: inherit;
+}
+.mode-switch button.active {
+  background: var(--primary);
+  color: #fff;
+}
+
 /* Cash reconciliation equation */
 .recon-grid {
   display: grid;
