@@ -766,217 +766,512 @@ window.CONDO_INITIAL_DATA = {
       dal: "2023-09-01",
       al: "2024-08-31",
       totalePreventivo: 8500.00,
-      totaleConsuntivo: 8500.00,
-      totaleSpesePersonali: 0.00,
-      totaleGenerale: 8500.00,
+      totaleConsuntivo: 8091.69,
+      totaleSpesePersonali: 4.15,
+      totaleGenerale: 8095.84,
       millesimiOverride: { parti_uguali: { "10": 1 } },
       notaContinuita: "Il Saldo Precedente 2023/2024 (-500,65 €) accorpa per delibera tre gestioni: Ordinaria 2022/23 (+1.384,98 €) + Straordinaria Alluvione (-2.798,38 €) + Straordinaria Tinteggiatura Civ. 46 (+912,75 €).",
       categorie: [
         {
-          tabellaId: "prop_generali", nome: "SPESE DI PROPRIETA' GENERALI", preventivo: 2500.00, consuntivo: 2500.00,
+          tabellaId: "prop_generali",
+          nome: "SPESE DI PROPRIETA' GENERALI",
+          preventivo: 2500.00,
+          consuntivo: 2051.57,
           voci: [
-            { nome: "Assicurazione fabbricato", preventivo: 1550.00, consuntivo: 1550.00, movimenti: [] },
-            { nome: "Manutenzioni proprietà", preventivo: 800.00, consuntivo: 800.00, movimenti: [] },
-            { nome: "Oneri bancari Credem", preventivo: 150.00, consuntivo: 150.00, movimenti: [] }
+            {
+              nome: "Assicurazione fabbricato",
+              preventivo: 1550.00,
+              consuntivo: 1660.00,
+              movimenti: [
+                { nMov: "520", dataMov: "2023-10-24", nDoc: "520", dataDoc: "2023-10-24", fornitore: "ASSICURAZIONE", descrizione: "ASSICURAZIONE GLOBALE FABBRICATI 22.09.2023 - 22.09.2024", importo: 1660.00 }
+              ]
+            },
+            {
+              nome: "Manutenzioni proprietà",
+              preventivo: 800.00,
+              consuntivo: 286.00,
+              movimenti: [
+                { nMov: "552", dataMov: "2023-12-06", nDoc: "123", dataDoc: "2023-11-30", fornitore: "EDILFIORE", descrizione: "EDILFIORE - ACQUISTO E POSA 5 ESALATORI E SOSTITUZIONE 3 TEGOLE", importo: 286.00 }
+              ]
+            },
+            {
+              nome: "Oneri bancari Credem",
+              preventivo: 150.00,
+              consuntivo: 105.57,
+              movimenti: [
+                { nMov: "472-582", dataMov: "2024-08-30", nDoc: "472-582", dataDoc: "2024-08-30", fornitore: "CREDEM", descrizione: "IMPOSTA DI BOLLO (12 MESI) + ONERI BANCARI AL NETTO COMPETENZE C/C (-22,01 €)", importo: 105.57 }
+              ]
+            }
           ]
         },
         {
-          tabellaId: "parti_uguali", nome: "SPESE PROPRIETA' PARTI UGUALI", preventivo: 1700.00, consuntivo: 1700.00,
+          tabellaId: "parti_uguali",
+          nome: "SPESE PROPRIETA' PARTI UGUALI",
+          preventivo: 1700.00,
+          consuntivo: 1713.49,
           voci: [
-            { nome: "Amministrazione fabbricato", preventivo: 1200.00, consuntivo: 1200.00, movimenti: [] },
-            { nome: "Adempimenti fiscali", preventivo: 500.00, consuntivo: 500.00, movimenti: [] }
+            {
+              nome: "Amministrazione fabbricato",
+              preventivo: 1200.00,
+              consuntivo: 1220.00,
+              movimenti: [
+                { nMov: "521", dataMov: "2023-12-06", nDoc: "1755", dataDoc: "2023-12-06", fornitore: "STUDIO LOGICA 2", descrizione: "COMPENSO AMMINISTRATORE 1° SEMESTRE 2023/2024", importo: 610.00 },
+                { nMov: "522", dataMov: "2024-06-07", nDoc: "785", dataDoc: "2024-06-06", fornitore: "STUDIO LOGICA 2", descrizione: "COMPENSO AMMINISTRATORE 2° SEMESTRE 2023/2024", importo: 610.00 }
+              ]
+            },
+            {
+              nome: "Adempimenti fiscali",
+              preventivo: 500.00,
+              consuntivo: 493.49,
+              movimenti: [
+                { nMov: "524", dataMov: "2024-04-02", nDoc: "26384", dataDoc: "2024-02-05", fornitore: "GESTIRSI", descrizione: "GESTIRSI - CANONE INFORMATIVA PRIVACY 2024", importo: 72.59 },
+                { nMov: "523", dataMov: "2024-05-06", nDoc: "232", dataDoc: "2024-05-06", fornitore: "STUDIO LOGICA 2", descrizione: "DECRETO BERSANI ED ADEMPIMENTI FISCALI 2023/2024", importo: 420.90 }
+              ]
+            }
           ]
         },
         {
-          tabellaId: "prop_civ44", nome: "SPESE PROPRIETA' CIV. 44", preventivo: 150.00, consuntivo: 150.00,
-          voci: [{ nome: "Manutenzioni", preventivo: 150.00, consuntivo: 150.00, movimenti: [] }]
+          tabellaId: "prop_civ44",
+          nome: "SPESE PROPRIETA' CIV. 44",
+          preventivo: 150.00,
+          consuntivo: 0.00,
+          voci: [{ nome: "Manutenzioni", preventivo: 150.00, consuntivo: 0.00, movimenti: [] }]
         },
         {
-          tabellaId: "prop_civ46", nome: "SPESE PROPRIETA' CIV. 46", preventivo: 150.00, consuntivo: 150.00,
-          voci: [{ nome: "Manutenzioni", preventivo: 150.00, consuntivo: 150.00, movimenti: [] }]
-        },
-        {
-          tabellaId: "gest_generali", nome: "SPESE GENERALI DI GESTIONE", preventivo: 950.00, consuntivo: 950.00,
+          tabellaId: "prop_civ46",
+          nome: "SPESE PROPRIETA' CIV. 46",
+          preventivo: 150.00,
+          consuntivo: 1032.51,
           voci: [
-            { nome: "Spurgo fosse biologiche", preventivo: 740.00, consuntivo: 740.00, movimenti: [] },
-            { nome: "Servizio reperibilità", preventivo: 60.00, consuntivo: 60.00, movimenti: [] },
-            { nome: "Manutenzioni", preventivo: 150.00, consuntivo: 150.00, movimenti: [] }
+            {
+              nome: "Manutenzioni",
+              preventivo: 150.00,
+              consuntivo: 1032.51,
+              movimenti: [
+                { nMov: "553", dataMov: "2023-09-29", nDoc: "62", dataDoc: "2023-09-23", fornitore: "MODERNA", descrizione: "MODERNA - SOSTITUZIONE GALLEGGIANTE AUTOCLAVE", importo: 198.00 },
+                { nMov: "550", dataMov: "2024-03-12", nDoc: "550", dataDoc: "2024-03-12", fornitore: "RIMBORSO CONDOMINO", descrizione: "RIMBORSO ACQUISTO PRODOTTI PULIZIA AUTOBLOCCANTE", importo: 53.71 },
+                { nMov: "584", dataMov: "2024-08-26", nDoc: "2906", dataDoc: "2024-07-24", fornitore: "APE MAIA", descrizione: "APE MAIA SRL - SGROSSATURA PAVIMENTAZIONE AUTOBLOCCANTE ESTERNA COME DA PREVENTIVO", importo: 780.80 }
+              ]
+            }
           ]
         },
         {
-          tabellaId: "gest_civ44", nome: "SPESE GESTIONE CIV. 44", preventivo: 150.00, consuntivo: 150.00,
-          voci: [{ nome: "Manutenzioni", preventivo: 150.00, consuntivo: 150.00, movimenti: [] }]
-        },
-        {
-          tabellaId: "gest_civ46", nome: "SPESE GESTIONE CIV. 46", preventivo: 300.00, consuntivo: 300.00,
+          tabellaId: "gest_generali",
+          nome: "SPESE GENERALI DI GESTIONE",
+          preventivo: 950.00,
+          consuntivo: 844.66,
           voci: [
-            { nome: "Acqua", preventivo: 100.00, consuntivo: 100.00, movimenti: [] },
-            { nome: "Manutenzioni", preventivo: 200.00, consuntivo: 200.00, movimenti: [] }
+            {
+              nome: "Spurgo fosse biologiche",
+              preventivo: 740.00,
+              consuntivo: 715.00,
+              movimenti: [
+                { nMov: "526", dataMov: "2024-01-30", nDoc: "40", dataDoc: "2024-01-23", fornitore: "PIERLI", descrizione: "PIERLI MIRCO - PULIZIA COMPLETA FOSSE BIOLOGICHE COME DA SCADENZA ANNUALE", importo: 440.00 },
+                { nMov: "583", dataMov: "2024-08-22", nDoc: "353", dataDoc: "2024-07-18", fornitore: "PIERLI", descrizione: "PIERLI MIRCO - SPURGO CUCINE E PULIZIA DEGRASSATORI", importo: 275.00 }
+              ]
+            },
+            {
+              nome: "Servizio reperibilità",
+              preventivo: 60.00,
+              consuntivo: 73.20,
+              movimenti: [
+                { nMov: "545", dataMov: "2023-09-11", nDoc: "1020", dataDoc: "2023-09-07", fornitore: "STUDIO LOGICA 2", descrizione: "SERVIZIO REPERIBILITA' 24 ORE E FESTIVI 2024", importo: 73.20 }
+              ]
+            },
+            {
+              nome: "Manutenzioni",
+              preventivo: 150.00,
+              consuntivo: 56.46,
+              movimenti: [
+                { nMov: "546", dataMov: "2024-03-12", nDoc: "549", dataDoc: "2024-02-19", fornitore: "COMUNE DI NONANTOLA", descrizione: "COSAP 2024", importo: 56.46 }
+              ]
+            }
           ]
         },
         {
-          tabellaId: "scala_civ44", nome: "SPESE SCALA CIV. 44", preventivo: 150.00, consuntivo: 150.00,
-          voci: [{ nome: "Manutenzioni", preventivo: 150.00, consuntivo: 150.00, movimenti: [] }]
+          tabellaId: "gest_civ44",
+          nome: "SPESE GESTIONE CIV. 44",
+          preventivo: 150.00,
+          consuntivo: 0.00,
+          voci: [{ nome: "Manutenzioni", preventivo: 150.00, consuntivo: 0.00, movimenti: [] }]
         },
         {
-          tabellaId: "scala_civ46", nome: "SPESE SCALA CIV. 46", preventivo: 2450.00, consuntivo: 2450.00,
+          tabellaId: "gest_civ46",
+          nome: "SPESE GESTIONE CIV. 46",
+          preventivo: 300.00,
+          consuntivo: 90.84,
           voci: [
-            { nome: "Energia elettrica", preventivo: 900.00, consuntivo: 900.00, movimenti: [] },
-            { nome: "Manutenzioni", preventivo: 150.00, consuntivo: 150.00, movimenti: [] },
-            { nome: "Pulizia scala", preventivo: 1400.00, consuntivo: 1400.00, movimenti: [] }
+            {
+              nome: "Acqua",
+              preventivo: 100.00,
+              consuntivo: 90.84,
+              movimenti: [
+                { nMov: "547", dataMov: "2023-10-25", nDoc: "3536", dataDoc: "2023-09-12", fornitore: "HERA / ACQUA", descrizione: "ACQUA 01.06.2023 - 31.08.2023", importo: 15.77 },
+                { nMov: "548", dataMov: "2024-01-30", nDoc: "9023", dataDoc: "2023-12-18", fornitore: "HERA / ACQUA", descrizione: "ACQUA 23.05.2023 - 20.11.2023", importo: 13.59 },
+                { nMov: "549", dataMov: "2024-04-30", nDoc: "4408", dataDoc: "2024-03-21", fornitore: "HERA / ACQUA", descrizione: "ACQUA 21.11.2023 - 15.03.2024", importo: 29.66 },
+                { nMov: "577", dataMov: "2024-08-31", nDoc: "54243", dataDoc: "2024-09-12", fornitore: "HERA / ACQUA", descrizione: "ACQUA 01.06.2024 - 31.08.2024", importo: 31.82 }
+              ]
+            },
+            { nome: "Manutenzioni", preventivo: 200.00, consuntivo: 0.00, movimenti: [] }
+          ]
+        },
+        {
+          tabellaId: "scala_civ44",
+          nome: "SPESE SCALA CIV. 44",
+          preventivo: 150.00,
+          consuntivo: 0.00,
+          voci: [{ nome: "Manutenzioni", preventivo: 150.00, consuntivo: 0.00, movimenti: [] }]
+        },
+        {
+          tabellaId: "scala_civ46",
+          nome: "SPESE SCALA CIV. 46",
+          preventivo: 2450.00,
+          consuntivo: 2358.62,
+          voci: [
+            {
+              nome: "Energia elettrica",
+              preventivo: 900.00,
+              consuntivo: 793.56,
+              movimenti: [
+                { nMov: "555", dataMov: "2023-10-12", nDoc: "5493", dataDoc: "2023-09-18", fornitore: "ENERGIA ELETTRICA", descrizione: "ENERGIA ELETTRICA AGOSTO 2023", importo: 61.00 },
+                { nMov: "557", dataMov: "2023-11-07", nDoc: "3791", dataDoc: "2023-10-14", fornitore: "ENERGIA ELETTRICA", descrizione: "ENERGIA ELETTRICA SETTEMBRE 2023", importo: 63.00 },
+                { nMov: "556", dataMov: "2023-11-30", nDoc: "9372", dataDoc: "2023-11-06", fornitore: "ENERGIA ELETTRICA", descrizione: "ENERGIA ELETTRICA OTTOBRE 2023", importo: 77.56 },
+                { nMov: "571", dataMov: "2023-12-06", nDoc: "47945", dataDoc: "2023-12-06", fornitore: "ENERGIA ELETTRICA", descrizione: "ENERGIA ELETTRICA NOVEMBRE 2023", importo: 65.00 },
+                { nMov: "572", dataMov: "2024-02-06", nDoc: "68358", dataDoc: "2024-02-06", fornitore: "ENERGIA ELETTRICA", descrizione: "ENERGIA ELETTRICA DICEMBRE - GENNAIO 2024", importo: 129.00 },
+                { nMov: "563", dataMov: "2024-04-10", nDoc: "0484", dataDoc: "2024-04-08", fornitore: "ENERGIA ELETTRICA", descrizione: "ENERGIA ELETTRICA FEBBRAIO - MARZO 2024", importo: 124.00 },
+                { nMov: "575", dataMov: "2024-08-29", nDoc: "56442", dataDoc: "2024-06-06", fornitore: "ENERGIA ELETTRICA", descrizione: "ENERGIA ELETTRICA APRILE - MAGGIO 2024", importo: 132.00 },
+                { nMov: "576", dataMov: "2024-08-31", nDoc: "13647", dataDoc: "2024-08-20", fornitore: "ENERGIA ELETTRICA", descrizione: "ENERGIA ELETTRICA GIUGNO - LUGLIO 2024", importo: 142.00 }
+              ]
+            },
+            {
+              nome: "Manutenzioni",
+              preventivo: 150.00,
+              consuntivo: 174.26,
+              movimenti: [
+                { nMov: "551", dataMov: "2024-05-23", nDoc: "551", dataDoc: "2024-05-23", fornitore: "RIMBORSO CONDOMINO", descrizione: "RIMBORSO ACQUISTO 2 TAPPETINI CONDOMINIO", importo: 48.86 },
+                { nMov: "585", dataMov: "2024-08-30", nDoc: "187", dataDoc: "2024-08-23", fornitore: "SGS", descrizione: "SGS - SOSTITUZIONE RIVELATORE DI PRESENZA PER ACCENSIONI LUCI PORTICO ESTERNE", importo: 125.40 }
+              ]
+            },
+            {
+              nome: "Pulizia scala",
+              preventivo: 1400.00,
+              consuntivo: 1390.80,
+              movimenti: [
+                { nMov: "528", dataMov: "2023-10-10", nDoc: "1290", dataDoc: "2023-09-30", fornitore: "IMPRESA PULIZIE", descrizione: "PULIZIE SETTEMBRE 2023", importo: 115.90 },
+                { nMov: "530", dataMov: "2023-11-10", nDoc: "1419", dataDoc: "2023-10-31", fornitore: "IMPRESA PULIZIE", descrizione: "PULIZIE OTTOBRE 2023", importo: 115.90 },
+                { nMov: "532", dataMov: "2023-12-05", nDoc: "1578", dataDoc: "2023-11-30", fornitore: "IMPRESA PULIZIE", descrizione: "PULIZIE NOVEMBRE 2023", importo: 115.90 },
+                { nMov: "534", dataMov: "2024-01-09", nDoc: "1708", dataDoc: "2023-12-29", fornitore: "IMPRESA PULIZIE", descrizione: "PULIZIE DICEMBRE 2023", importo: 115.90 },
+                { nMov: "536", dataMov: "2024-02-08", nDoc: "96", dataDoc: "2024-01-31", fornitore: "IMPRESA PULIZIE", descrizione: "PULIZIE GENNAIO 2024", importo: 115.90 },
+                { nMov: "538", dataMov: "2024-03-07", nDoc: "223", dataDoc: "2024-02-29", fornitore: "IMPRESA PULIZIE", descrizione: "PULIZIE FEBBRAIO 2024", importo: 115.90 },
+                { nMov: "540", dataMov: "2024-04-08", nDoc: "390", dataDoc: "2024-03-30", fornitore: "IMPRESA PULIZIE", descrizione: "PULIZIE MARZO 2024", importo: 115.90 },
+                { nMov: "542", dataMov: "2024-05-14", nDoc: "528", dataDoc: "2024-04-30", fornitore: "IMPRESA PULIZIE", descrizione: "PULIZIE APRILE 2024", importo: 115.90 },
+                { nMov: "544", dataMov: "2024-06-20", nDoc: "682", dataDoc: "2024-05-31", fornitore: "IMPRESA PULIZIE", descrizione: "PULIZIE MAGGIO 2024", importo: 115.90 },
+                { nMov: "566", dataMov: "2024-07-26", nDoc: "810", dataDoc: "2024-06-30", fornitore: "IMPRESA PULIZIE", descrizione: "PULIZIE GIUGNO 2024", importo: 115.90 },
+                { nMov: "569", dataMov: "2024-08-31", nDoc: "969", dataDoc: "2024-07-31", fornitore: "IMPRESA PULIZIE", descrizione: "PULIZIE LUGLIO 2024", importo: 115.90 },
+                { nMov: "570", dataMov: "2024-08-31", nDoc: "1087", dataDoc: "2024-08-30", fornitore: "IMPRESA PULIZIE", descrizione: "PULIZIE AGOSTO 2024", importo: 115.90 }
+              ]
+            }
           ]
         }
       ],
-      spesePersonali: [],
+      spesePersonali: [
+        { nMov: "559", dataMov: "2024-01-15", unitaId: "3", ruolo: "P", condomino: "Unità 3", descrizione: "POSTALI - CONV.ASS.+CONS.ORD.+CONS.STRA.", importo: 2.90 },
+        { nMov: "560", dataMov: "2024-01-15", unitaId: "3", ruolo: "P", condomino: "Unità 3", descrizione: "POSTALI - PROSPETTO RATE 2023/24", importo: 1.25 }
+      ],
       ripartoDichiarato: [
-        { unitaId: "1", ruolo: "P", nome: "Unità 1", quote: { prop_generali: 320.00, parti_uguali: 170.00, prop_civ44: 71.40, gest_generali: 121.60, gest_civ44: 71.40, scala_civ44: 67.65 }, arr: 0, spPers: 0, totaleUnita: 822.05, saldoPrec: -2414.47, anticipiPagati: 0, saldoFinale: -1592.42 },
-        { unitaId: "2", ruolo: "P", nome: "Unità 2", quote: { prop_generali: 295.00, parti_uguali: 170.00, prop_civ46: 24.30, gest_generali: 112.10, gest_civ46: 48.60, scala_civ46: 289.10 }, arr: 0, spPers: 0, totaleUnita: 939.10, saldoPrec: 857.13, anticipiPagati: 0, saldoFinale: 1796.23 },
-        { unitaId: "3", ruolo: "P", nome: "Unità 3", quote: { prop_generali: 150.00, parti_uguali: 170.00, prop_civ46: 12.30, gest_generali: 57.00, gest_civ46: 24.60, scala_civ46: 88.20 }, arr: 0, spPers: 0, totaleUnita: 502.10, saldoPrec: 303.91, anticipiPagati: 0, saldoFinale: 806.01 },
-        { unitaId: "4", ruolo: "P", nome: "Unità 4", quote: { prop_generali: 242.50, parti_uguali: 170.00, prop_civ46: 19.80, gest_generali: 92.15, gest_civ46: 39.60, scala_civ46: 306.25 }, arr: 0, spPers: 0, totaleUnita: 870.30, saldoPrec: 664.92, anticipiPagati: 0, saldoFinale: 1535.22 },
-        { unitaId: "5", ruolo: "P", nome: "Unità 5", quote: { prop_generali: 200.00, parti_uguali: 170.00, prop_civ46: 16.50, gest_generali: 76.00, gest_civ46: 33.00, scala_civ46: 198.45 }, arr: 0, spPers: 0, totaleUnita: 693.95, saldoPrec: 233.54, anticipiPagati: 0, saldoFinale: 927.49 },
-        { unitaId: "5", ruolo: "P(a)", nome: "Unità 5 (Ex-P)", quote: {}, arr: 0, spPers: 0, totaleUnita: 0.00, saldoPrec: 242.97, anticipiPagati: 0, saldoFinale: 242.97 },
-        { unitaId: "6", ruolo: "P", nome: "Unità 6", quote: { prop_generali: 322.50, parti_uguali: 170.00, prop_civ46: 26.25, gest_generali: 122.55, gest_civ46: 52.50, scala_civ46: 556.15 }, arr: 0, spPers: 0, totaleUnita: 1249.95, saldoPrec: 555.25, anticipiPagati: 0, saldoFinale: 1805.20 },
-        { unitaId: "7", ruolo: "P", nome: "Unità 7 (P)", quote: { prop_generali: 250.00, parti_uguali: 170.00, prop_civ46: 20.40 }, arr: 0, spPers: 0, totaleUnita: 440.40, saldoPrec: -381.52, anticipiPagati: 0, saldoFinale: 58.88 },
-        { unitaId: "7", ruolo: "I", nome: "Unità 7 (I)", quote: { gest_generali: 95.00, gest_civ46: 40.80, scala_civ46: 396.90 }, arr: 0, spPers: 0, totaleUnita: 532.70, saldoPrec: 451.92, anticipiPagati: 0, saldoFinale: 984.62 },
-        { unitaId: "8", ruolo: "P", nome: "Unità 8", quote: { prop_generali: 347.50, parti_uguali: 170.00, prop_civ44: 78.60, gest_generali: 132.05, gest_civ44: 78.60, scala_civ44: 82.35 }, arr: 0, spPers: 0, totaleUnita: 889.10, saldoPrec: -1502.29, anticipiPagati: 0, saldoFinale: -613.19 },
-        { unitaId: "9", ruolo: "P", nome: "Unità 9", quote: { prop_generali: 90.00, parti_uguali: 170.00, prop_civ46: 7.35, gest_generali: 34.20, gest_civ46: 14.70, scala_civ46: 264.60 }, arr: 0, spPers: 0, totaleUnita: 580.85, saldoPrec: 110.92, anticipiPagati: 0, saldoFinale: 691.77 },
-        { unitaId: "10", ruolo: "P", nome: "Unità 10", quote: { prop_generali: 282.50, parti_uguali: 170.00, prop_civ46: 23.10, gest_generali: 107.35, gest_civ46: 46.20, scala_civ46: 350.35 }, arr: 0, spPers: 0, totaleUnita: 979.50, saldoPrec: 377.07, anticipiPagati: 0, saldoFinale: 1356.57 }
+        { unitaId: "1", ruolo: "P", nome: "Unità 1", quote: { prop_generali: 262.60, parti_uguali: 171.35, gest_generali: 108.12 }, arr: 0, spPers: 0, totaleUnita: 542.07, saldoPrec: -2414.47, anticipiPagati: 0.00, saldoFinale: -1872.40 },
+        { unitaId: "2", ruolo: "P", nome: "Unità 2", quote: { prop_generali: 242.09, parti_uguali: 171.35, prop_civ46: 167.27, gest_generali: 99.67, gest_civ46: 14.72, scala_civ46: 278.32 }, arr: -0.02, spPers: 0, totaleUnita: 973.40, saldoPrec: 857.13, anticipiPagati: 1796.23, saldoFinale: 34.30 },
+        { unitaId: "3", ruolo: "P", nome: "Unità 3", quote: { prop_generali: 123.09, parti_uguali: 171.35, prop_civ46: 84.67, gest_generali: 50.68, gest_civ46: 7.45, scala_civ46: 84.91 }, arr: 0, spPers: 4.15, totaleUnita: 526.30, saldoPrec: 303.91, anticipiPagati: 806.01, saldoFinale: 24.20 },
+        { unitaId: "4", ruolo: "P", nome: "Unità 4", quote: { prop_generali: 199.00, parti_uguali: 171.35, prop_civ46: 136.29, gest_generali: 81.93, gest_civ46: 11.99, scala_civ46: 294.83 }, arr: 0, spPers: 0, totaleUnita: 895.39, saldoPrec: 664.92, anticipiPagati: 1535.22, saldoFinale: 25.09 },
+        { unitaId: "5", ruolo: "P", nome: "Unità 5", quote: { prop_generali: 164.13, parti_uguali: 171.35, prop_civ46: 113.58, gest_generali: 67.57, gest_civ46: 9.99, scala_civ46: 191.05 }, arr: -0.01, spPers: 0, totaleUnita: 717.66, saldoPrec: 233.54, anticipiPagati: 927.49, saldoFinale: 23.71 },
+        { unitaId: "5", ruolo: "P(a)", nome: "Unità 5 (Ex-P)", quote: {}, arr: 0, spPers: 0, totaleUnita: 0.00, saldoPrec: 242.97, anticipiPagati: 242.97, saldoFinale: 0.00 },
+        { unitaId: "6", ruolo: "P", nome: "Unità 6", quote: { prop_generali: 264.65, parti_uguali: 171.35, prop_civ46: 180.69, gest_generali: 108.96, gest_civ46: 15.90, scala_civ46: 535.41 }, arr: 0, spPers: 0, totaleUnita: 1276.96, saldoPrec: 555.25, anticipiPagati: 1805.20, saldoFinale: 27.01 },
+        { unitaId: "7", ruolo: "P", nome: "Unità 7 (P)", quote: { prop_generali: 205.16, parti_uguali: 171.35, prop_civ46: 140.42 }, arr: 0, spPers: 0, totaleUnita: 516.93, saldoPrec: -381.52, anticipiPagati: 58.88, saldoFinale: 76.53 },
+        { unitaId: "7", ruolo: "I", nome: "Unità 7 (I)", quote: { gest_generali: 84.47, gest_civ46: 12.35, scala_civ46: 382.10 }, arr: 0, spPers: 0, totaleUnita: 478.92, saldoPrec: 451.92, anticipiPagati: 984.62, saldoFinale: -53.78 },
+        { unitaId: "8", ruolo: "P", nome: "Unità 8", quote: { prop_generali: 285.17, parti_uguali: 171.35, gest_generali: 117.41 }, arr: -0.01, spPers: 0, totaleUnita: 573.92, saldoPrec: -1502.29, anticipiPagati: 0.00, saldoFinale: -928.37 },
+        { unitaId: "9", ruolo: "P", nome: "Unità 9", quote: { prop_generali: 73.86, parti_uguali: 171.35, prop_civ46: 50.59, gest_generali: 30.41, gest_civ46: 4.45, scala_civ46: 254.73 }, arr: 0, spPers: 0, totaleUnita: 585.39, saldoPrec: 110.92, anticipiPagati: 691.77, saldoFinale: 4.54 },
+        { unitaId: "10", ruolo: "P", nome: "Unità 10", quote: { prop_generali: 231.83, parti_uguali: 171.35, prop_civ46: 159.01, gest_generali: 95.45, gest_civ46: 13.99, scala_civ46: 337.28 }, arr: -0.01, spPers: 0, totaleUnita: 1008.90, saldoPrec: 377.07, anticipiPagati: 1356.57, saldoFinale: 29.40 }
       ],
       totaliRipartoDichiarato: {
-        totaleUnita: 8500.00,
+        totaleUnita: 8095.84,
         saldoPrec: -500.65,
-        anticipiPagati: 0,
-        saldoFinale: 7999.35
+        anticipiPagati: 10204.96,
+        saldoFinale: -2609.77
       },
-      rate: {
-        scadenze: [
-          { numero: 1, data: "2023-09-30", percentuale: 50, nota: "Saldo prec. accorpato a Rata 1 (include Ord. 22/23 + Str. Alluvione + Str. Tinteggiatura)" },
-          { numero: 2, data: "2024-03-31", percentuale: 50, nota: "" }
+      bilancioPatrimoniale: {
+        data: "2024-08-31",
+        attivo: [
+          { voce: "Saldo c/c", importo: 3460.05 },
+          { voce: "Crediti verso fornitori", importo: 52.48 }
         ],
-        righe: [
-          { unitaId: "1", ruolo: "P", nome: "Unità 1", totalePreventivo: 822.05, saldoPrec: -2414.47, totaleDovuto: -1592.42, rata1: -1592.42, rata2: 0.00 },
-          { unitaId: "2", ruolo: "P", nome: "Unità 2", totalePreventivo: 939.10, saldoPrec: 857.13, totaleDovuto: 1796.23, rata1: 1326.23, rata2: 470.00 },
-          { unitaId: "3", ruolo: "P", nome: "Unità 3", totalePreventivo: 502.10, saldoPrec: 303.91, totaleDovuto: 806.01, rata1: 555.01, rata2: 251.00 },
-          { unitaId: "4", ruolo: "P", nome: "Unità 4", totalePreventivo: 870.30, saldoPrec: 664.92, totaleDovuto: 1535.22, rata1: 1100.22, rata2: 435.00 },
-          { unitaId: "5", ruolo: "P", nome: "Unità 5", totalePreventivo: 693.95, saldoPrec: 233.54, totaleDovuto: 927.49, rata1: 580.49, rata2: 347.00 },
-          { unitaId: "5", ruolo: "P(a)", nome: "Unità 5 (Ex-P)", totalePreventivo: 0.00, saldoPrec: 242.97, totaleDovuto: 242.97, rata1: 242.97, rata2: 0.00 },
-          { unitaId: "6", ruolo: "P", nome: "Unità 6", totalePreventivo: 1249.95, saldoPrec: 555.25, totaleDovuto: 1805.20, rata1: 1180.20, rata2: 625.00 },
-          { unitaId: "7", ruolo: "P", nome: "Unità 7 (P)", totalePreventivo: 440.40, saldoPrec: -381.52, totaleDovuto: 58.88, rata1: 0.00, rata2: 58.88 },
-          { unitaId: "7", ruolo: "I", nome: "Unità 7 (I)", totalePreventivo: 532.70, saldoPrec: 451.92, totaleDovuto: 984.62, rata1: 718.62, rata2: 266.00 },
-          { unitaId: "8", ruolo: "P", nome: "Unità 8", totalePreventivo: 889.10, saldoPrec: -1502.29, totaleDovuto: -613.19, rata1: -613.19, rata2: 0.00 },
-          { unitaId: "9", ruolo: "P", nome: "Unità 9", totalePreventivo: 580.85, saldoPrec: 110.92, totaleDovuto: 691.77, rata1: 401.77, rata2: 290.00 },
-          { unitaId: "10", ruolo: "P", nome: "Unità 10", totalePreventivo: 979.50, saldoPrec: 377.07, totaleDovuto: 1356.57, rata1: 866.57, rata2: 490.00 }
+        passivo: [
+          { voce: "Debiti verso fornitori", importo: 570.37 },
+          { voce: "Debiti verso condòmini", importo: 2609.77 },
+          { voce: "Cassa", importo: 50.00 },
+          { voce: "Fondo", importo: 282.39 }
         ],
-        totali: { totalePreventivo: 8500.00, saldoPrec: -500.65, totaleDovuto: 7999.35, rata1: 4766.47, rata2: 3232.88 }
-      },
-      bilancioPatrimoniale: null
+        totaleAttivo: 3512.53,
+        totalePassivo: 3512.53,
+        note: "Versamenti registrati per cassa fino a chiusura contabile, costi per competenza. Incassato il 100% delle rate a preventivo, nessuna morosità."
+      }
     },
 
     {
       id: "2024-2025-ord",
       anno: "2024-2025",
-      tipo: "preventivo",
+      tipo: "consuntivo",
       gestione: "Ordinaria",
       dal: "2024-09-01",
       al: "2025-08-31",
       totalePreventivo: 10000.00,
-      totaleConsuntivo: null,
-      totaleSpesePersonali: 0.00,
-      totaleGenerale: 10000.00,
+      totaleConsuntivo: 9932.34,
+      totaleSpesePersonali: 2.75,
+      totaleGenerale: 9935.09,
       millesimiOverride: { parti_uguali: { "10": 1 } },
-      notaContinuita: "Il Saldo Precedente (-2.609,77 €) deriva dal Bilancio Consuntivo 2023/2024 approvato in assemblea il 03/10/2024 (non ancora presente nei PDF caricati).",
       categorie: [
         {
-          tabellaId: "prop_generali", nome: "SPESE DI PROPRIETA' GENERALI", preventivo: 2610.00, consuntivo: null,
+          tabellaId: "prop_generali",
+          nome: "SPESE DI PROPRIETA' GENERALI",
+          preventivo: 2610.00,
+          consuntivo: 1728.10,
           voci: [
-            { nome: "Assicurazione fabbricato", preventivo: 1660.00, consuntivo: null, movimenti: [] },
-            { nome: "Manutenzioni proprietà", preventivo: 800.00, consuntivo: null, movimenti: [] },
-            { nome: "Oneri bancari Credem", preventivo: 150.00, consuntivo: null, movimenti: [] }
+            {
+              nome: "Assicurazione fabbricato",
+              preventivo: 1660.00,
+              consuntivo: 1619.00,
+              movimenti: [
+                { nMov: "670", dataMov: "2024-10-23", nDoc: "670", dataDoc: "2024-10-23", fornitore: "ASSICURAZIONE", descrizione: "ASSICURAZIONE GLOBALE FABBRICATI 22.09.2024 - 22.09.2025", importo: 1619.00 }
+              ]
+            },
+            { nome: "Manutenzioni proprietà", preventivo: 800.00, consuntivo: 0.00, movimenti: [] },
+            {
+              nome: "Oneri bancari Credem",
+              preventivo: 150.00,
+              consuntivo: 109.10,
+              movimenti: [
+                { nMov: "601-731", dataMov: "2025-08-28", nDoc: "601-731", dataDoc: "2025-08-28", fornitore: "CREDEM", descrizione: "IMPOSTA DI BOLLO (12 MESI) + ONERI BANCARI AL NETTO COMPETENZE C/C (-32,89 €)", importo: 109.10 }
+              ]
+            }
           ]
         },
         {
-          tabellaId: "parti_uguali", nome: "SPESE PROPRIETA' PARTI UGUALI", preventivo: 1720.00, consuntivo: null,
+          tabellaId: "parti_uguali",
+          nome: "SPESE PROPRIETA' PARTI UGUALI",
+          preventivo: 1720.00,
+          consuntivo: 1717.76,
           voci: [
-            { nome: "Amministrazione fabbricato", preventivo: 1220.00, consuntivo: null, movimenti: [] },
-            { nome: "Adempimenti fiscali", preventivo: 500.00, consuntivo: null, movimenti: [] }
+            {
+              nome: "Amministrazione fabbricato",
+              preventivo: 1220.00,
+              consuntivo: 1226.10,
+              movimenti: [
+                { nMov: "671", dataMov: "2024-12-04", nDoc: "1933", dataDoc: "2024-12-04", fornitore: "STUDIO LOGICA 2", descrizione: "COMPENSO AMMINISTRATORE 1° SEMESTRE 2024/25", importo: 610.00 },
+                { nMov: "672", dataMov: "2025-07-02", nDoc: "817", dataDoc: "2025-06-06", fornitore: "STUDIO LOGICA 2", descrizione: "COMPENSO AMMINISTRATORE 2° SEMESTRE 2024/25", importo: 616.10 }
+              ]
+            },
+            {
+              nome: "Adempimenti fiscali",
+              preventivo: 500.00,
+              consuntivo: 491.66,
+              movimenti: [
+                { nMov: "673", dataMov: "2025-03-31", nDoc: "22967", dataDoc: "2025-02-03", fornitore: "GESTIRSI", descrizione: "GESTIRSI - CANONE INFORMATIVA PRIVACY 2025", importo: 70.76 },
+                { nMov: "675", dataMov: "2025-05-15", nDoc: "240", dataDoc: "2025-05-14", fornitore: "STUDIO LOGICA 2", descrizione: "DECRETO BERSANI ED ADEMPIMENTI FISCALI 2024/25", importo: 420.90 }
+              ]
+            }
           ]
         },
         {
-          tabellaId: "prop_civ44", nome: "SPESE PROPRIETA' CIV. 44", preventivo: 350.00, consuntivo: null,
-          voci: [{ nome: "Manutenzioni", preventivo: 350.00, consuntivo: null, movimenti: [] }]
+          tabellaId: "prop_civ44",
+          nome: "SPESE PROPRIETA' CIV. 44",
+          preventivo: 350.00,
+          consuntivo: 0.00,
+          voci: [{ nome: "Manutenzioni", preventivo: 350.00, consuntivo: 0.00, movimenti: [] }]
         },
         {
-          tabellaId: "prop_civ46", nome: "SPESE PROPRIETA' CIV. 46", preventivo: 600.00, consuntivo: null,
-          voci: [{ nome: "Manutenzioni", preventivo: 600.00, consuntivo: null, movimenti: [] }]
-        },
-        {
-          tabellaId: "gest_generali", nome: "SPESE GENERALI DI GESTIONE", preventivo: 1020.00, consuntivo: null,
+          tabellaId: "prop_civ46",
+          nome: "SPESE PROPRIETA' CIV. 46",
+          preventivo: 600.00,
+          consuntivo: 834.78,
           voci: [
-            { nome: "Spurgo fosse biologiche", preventivo: 750.00, consuntivo: null, movimenti: [] },
-            { nome: "Servizio reperibilità", preventivo: 70.00, consuntivo: null, movimenti: [] },
-            { nome: "Manutenzioni", preventivo: 200.00, consuntivo: null, movimenti: [] }
+            {
+              nome: "Manutenzioni",
+              preventivo: 600.00,
+              consuntivo: 834.78,
+              movimenti: [
+                { nMov: "678", dataMov: "2025-04-01", nDoc: "70", dataDoc: "2025-03-18", fornitore: "MODERNA", descrizione: "MODERNA - SOSTITUZIONE GALLEGGIANTE PRE-AUTOCLAVE", importo: 242.00 },
+                { nMov: "680", dataMov: "2025-04-02", nDoc: "680", dataDoc: "2025-04-02", fornitore: "RIMBORSO CONDOMINO", descrizione: "RIMBORSO ACQUISTO TERGIPAVIMENTI IN GOMMA", importo: 43.78 },
+                { nMov: "690", dataMov: "2025-05-21", nDoc: "1901", dataDoc: "2025-05-13", fornitore: "APE MAIA", descrizione: "APE MAIA - SGROSSATURA PAVIMENTAZIONE ESTERNA AUTOBLOCCANTI CON UTILIZZO MACCHINA MONOSPAZZOLA", importo: 549.00 }
+              ]
+            }
           ]
         },
         {
-          tabellaId: "gest_civ46", nome: "SPESE GESTIONE CIV. 46", preventivo: 1050.00, consuntivo: null,
+          tabellaId: "gest_generali",
+          nome: "SPESE GENERALI DI GESTIONE",
+          preventivo: 1020.00,
+          consuntivo: 855.66,
           voci: [
-            { nome: "Acqua", preventivo: 100.00, consuntivo: null, movimenti: [] },
-            { nome: "Manutenzioni", preventivo: 200.00, consuntivo: null, movimenti: [] },
-            { nome: "Manutenzione del verde", preventivo: 750.00, consuntivo: null, movimenti: [] }
+            {
+              nome: "Spurgo fosse biologiche",
+              preventivo: 750.00,
+              consuntivo: 726.00,
+              movimenti: [
+                { nMov: "681", dataMov: "2025-02-25", nDoc: "28", dataDoc: "2025-01-20", fornitore: "PIERLI", descrizione: "PIERLI - PULIZIA COMPLETA FOSSE BIOLOGICHE COME DA SCADENZA ANNUALE", importo: 440.00 },
+                { nMov: "683", dataMov: "2025-07-25", nDoc: "346", dataDoc: "2025-07-22", fornitore: "PIERLI", descrizione: "PIERLI - SPURGO CUCINE E PULIZIA DEGRASSATORI", importo: 286.00 }
+              ]
+            },
+            {
+              nome: "Servizio reperibilità",
+              preventivo: 70.00,
+              consuntivo: 73.20,
+              movimenti: [
+                { nMov: "685", dataMov: "2024-10-08", nDoc: "1392", dataDoc: "2024-09-12", fornitore: "STUDIO LOGICA 2", descrizione: "SERVIZIO REPERIBILITA' 24 ORE E FESTIVI 2025", importo: 73.20 }
+              ]
+            },
+            {
+              nome: "Manutenzioni",
+              preventivo: 200.00,
+              consuntivo: 56.46,
+              movimenti: [
+                { nMov: "689", dataMov: "2025-02-27", nDoc: "536", dataDoc: "2025-02-21", fornitore: "COMUNE DI NONANTOLA", descrizione: "COSAP 2025", importo: 56.46 }
+              ]
+            }
           ]
         },
         {
-          tabellaId: "scala_civ44", nome: "SPESE SCALA CIV. 44", preventivo: 150.00, consuntivo: null,
-          voci: [{ nome: "Manutenzioni", preventivo: 150.00, consuntivo: null, movimenti: [] }]
+          tabellaId: "gest_civ46",
+          nome: "SPESE GESTIONE CIV. 46",
+          preventivo: 1050.00,
+          consuntivo: 1607.83,
+          voci: [
+            {
+              nome: "Acqua",
+              preventivo: 100.00,
+              consuntivo: 41.83,
+              movimenti: [
+                { nMov: "698", dataMov: "2025-01-30", nDoc: "9349", dataDoc: "2024-12-19", fornitore: "HERA / ACQUA", descrizione: "ACQUA 01.06.2024 - 20.11.2024", importo: 8.69 },
+                { nMov: "699", dataMov: "2025-04-29", nDoc: "4465", dataDoc: "2025-03-17", fornitore: "HERA / ACQUA", descrizione: "ACQUA 21.11.2024 - 15.03.2025", importo: 21.44 },
+                { nMov: "700", dataMov: "2025-08-05", nDoc: "9418", dataDoc: "2025-06-26", fornitore: "HERA / ACQUA", descrizione: "ACQUA 21.11.2024 - 15.05.2025", importo: 11.70 }
+              ]
+            },
+            { nome: "Manutenzioni", preventivo: 200.00, consuntivo: 0.00, movimenti: [] },
+            {
+              nome: "Manutenzione del verde",
+              preventivo: 750.00,
+              consuntivo: 1566.00,
+              movimenti: [
+                { nMov: "696", dataMov: "2025-02-11", nDoc: "716", dataDoc: "2024-10-25", fornitore: "IL FAGGIO", descrizione: "IL FAGGIO - MANUTENZIONE ANNUA PER AREA VERDE 2023/24", importo: 366.00 },
+                { nMov: "692", dataMov: "2025-01-02", nDoc: "147", dataDoc: "2024-12-10", fornitore: "COTTAFAVA", descrizione: "COTTAFAVA - POTATURA DI TUTTI I CESPUGLI E RIMOZIONE ERBACCE", importo: 400.00 },
+                { nMov: "693", dataMov: "2025-05-16", nDoc: "57", dataDoc: "2025-05-06", fornitore: "COTTAFAVA", descrizione: "COTTAFAVA - ESTIRPAZIONE ERBACCE SU AIUOLE E POTATURA CESPUGLI", importo: 400.00 },
+                { nMov: "695", dataMov: "2025-08-31", nDoc: "104", dataDoc: "2025-07-02", fornitore: "COTTAFAVA", descrizione: "COTTAFAVA - ESTIRPAZIONE MANUALE DI ERBACCE E POTATURA DI TUTTI I CESPUGLI", importo: 400.00 }
+              ]
+            }
+          ]
         },
         {
-          tabellaId: "scala_civ46", nome: "SPESE SCALA CIV. 46", preventivo: 2500.00, consuntivo: null,
+          tabellaId: "scala_civ44",
+          nome: "SPESE SCALA CIV. 44",
+          preventivo: 150.00,
+          consuntivo: 0.00,
+          voci: [{ nome: "Manutenzioni", preventivo: 150.00, consuntivo: 0.00, movimenti: [] }]
+        },
+        {
+          tabellaId: "scala_civ46",
+          nome: "SPESE SCALA CIV. 46",
+          preventivo: 2500.00,
+          consuntivo: 2292.80,
           voci: [
-            { nome: "Energia elettrica", preventivo: 900.00, consuntivo: null, movimenti: [] },
-            { nome: "Manutenzioni", preventivo: 200.00, consuntivo: null, movimenti: [] },
-            { nome: "Pulizia scala", preventivo: 1400.00, consuntivo: null, movimenti: [] }
+            {
+              nome: "Energia elettrica",
+              preventivo: 900.00,
+              consuntivo: 902.00,
+              movimenti: [
+                { nMov: "701", dataMov: "2024-10-30", nDoc: "6383", dataDoc: "2024-10-10", fornitore: "ENERGIA ELETTRICA", descrizione: "ENERGIA ELETTRICA AGOSTO - SETTEMBRE 2024", importo: 142.00 },
+                { nMov: "702", dataMov: "2024-12-30", nDoc: "8563", dataDoc: "2024-12-10", fornitore: "ENERGIA ELETTRICA", descrizione: "ENERGIA ELETTRICA OTTOBRE - NOVEMBRE 2024", importo: 148.00 },
+                { nMov: "703", dataMov: "2025-02-28", nDoc: "4130", dataDoc: "2025-02-08", fornitore: "ENERGIA ELETTRICA", descrizione: "ENERGIA ELETTRICA DICEMBRE 2024 - GENNAIO 2025", importo: 143.00 },
+                { nMov: "704", dataMov: "2025-04-30", nDoc: "8633", dataDoc: "2025-04-10", fornitore: "ENERGIA ELETTRICA", descrizione: "ENERGIA ELETTRICA FEBBRAIO - MARZO 2025", importo: 167.00 },
+                { nMov: "705", dataMov: "2025-06-30", nDoc: "5942", dataDoc: "2025-06-10", fornitore: "ENERGIA ELETTRICA", descrizione: "ENERGIA ELETTRICA APRILE - MAGGIO 2025", importo: 143.00 },
+                { nMov: "706", dataMov: "2025-08-28", nDoc: "3182", dataDoc: "2025-08-08", fornitore: "ENERGIA ELETTRICA", descrizione: "ENERGIA ELETTRICA GIUGNO - LUGLIO 2025", importo: 159.00 }
+              ]
+            },
+            { nome: "Manutenzioni", preventivo: 200.00, consuntivo: 0.00, movimenti: [] },
+            {
+              nome: "Pulizia scala",
+              preventivo: 1400.00,
+              consuntivo: 1390.80,
+              movimenti: [
+                { nMov: "707", dataMov: "2024-11-25", nDoc: "1241", dataDoc: "2024-09-30", fornitore: "IMPRESA PULIZIE", descrizione: "PULIZIE SETTEMBRE 2024", importo: 115.90 },
+                { nMov: "709", dataMov: "2024-11-25", nDoc: "1368", dataDoc: "2024-10-31", fornitore: "IMPRESA PULIZIE", descrizione: "PULIZIE OTTOBRE 2024", importo: 115.90 },
+                { nMov: "711", dataMov: "2025-01-22", nDoc: "1529", dataDoc: "2024-11-29", fornitore: "IMPRESA PULIZIE", descrizione: "PULIZIE NOVEMBRE 2024", importo: 115.90 },
+                { nMov: "713", dataMov: "2025-02-21", nDoc: "1654", dataDoc: "2024-12-30", fornitore: "IMPRESA PULIZIE", descrizione: "PULIZIE DICEMBRE 2024", importo: 115.90 },
+                { nMov: "715", dataMov: "2025-02-21", nDoc: "96", dataDoc: "2025-01-31", fornitore: "IMPRESA PULIZIE", descrizione: "PULIZIE GENNAIO 2025", importo: 115.90 },
+                { nMov: "717", dataMov: "2025-03-14", nDoc: "220", dataDoc: "2025-02-28", fornitore: "IMPRESA PULIZIE", descrizione: "PULIZIE FEBBRAIO 2025", importo: 115.90 },
+                { nMov: "719", dataMov: "2025-04-03", nDoc: "374", dataDoc: "2025-03-31", fornitore: "IMPRESA PULIZIE", descrizione: "PULIZIE MARZO 2025", importo: 115.90 },
+                { nMov: "721", dataMov: "2025-05-07", nDoc: "500", dataDoc: "2025-04-30", fornitore: "IMPRESA PULIZIE", descrizione: "PULIZIE APRILE 2025", importo: 115.90 },
+                { nMov: "723", dataMov: "2025-06-06", nDoc: "592", dataDoc: "2025-05-29", fornitore: "IMPRESA PULIZIE", descrizione: "PULIZIE MAGGIO 2025", importo: 115.90 },
+                { nMov: "725", dataMov: "2025-07-04", nDoc: "760", dataDoc: "2025-06-30", fornitore: "IMPRESA PULIZIE", descrizione: "PULIZIE GIUGNO 2025", importo: 115.90 },
+                { nMov: "726", dataMov: "2025-08-20", nDoc: "909", dataDoc: "2025-07-31", fornitore: "IMPRESA PULIZIE", descrizione: "PULIZIE LUGLIO 2025", importo: 115.90 },
+                { nMov: "727", dataMov: "2025-08-29", nDoc: "1020", dataDoc: "2025-08-29", fornitore: "IMPRESA PULIZIE", descrizione: "PULIZIE AGOSTO 2025", importo: 115.90 }
+              ]
+            }
+          ]
+        },
+        {
+          tabellaId: "parti_uguali_civ46",
+          nome: "PROPRIETA' PARTI UGUALI CIV. 46 (Antenna)",
+          preventivo: 0.00,
+          consuntivo: 561.00,
+          voci: [
+            {
+              nome: "Manutenzioni antenna",
+              preventivo: 0.00,
+              consuntivo: 561.00,
+              movimenti: [
+                { nMov: "676", dataMov: "2025-05-27", nDoc: "25", dataDoc: "2025-05-19", fornitore: "BIAGINI CLAUDIO", descrizione: "BIAGINI - SOSTITUZIONE CENTRALE ELETTRICA PROGRAMMABILE CAUSA GUASTO INTERRUZIONE ENERGIA ELETTRICA", importo: 561.00 }
+              ]
+            }
+          ]
+        },
+        {
+          tabellaId: "prop_generali",
+          nome: "SPESE ANNI PRECEDENTI (COSAP)",
+          preventivo: 0.00,
+          consuntivo: 334.41,
+          voci: [
+            {
+              nome: "COSAP 2015/2018-2019/2022",
+              preventivo: 0.00,
+              consuntivo: 334.41,
+              movimenti: [
+                { nMov: "686", dataMov: "2024-09-05", nDoc: "82", dataDoc: "2024-07-17", fornitore: "COMUNE DI NONANTOLA", descrizione: "COSAP 2015", importo: 78.77 },
+                { nMov: "687", dataMov: "2024-11-08", nDoc: "78", dataDoc: "2024-10-16", fornitore: "COMUNE DI NONANTOLA", descrizione: "COSAP 2022", importo: 78.49 },
+                { nMov: "688", dataMov: "2024-11-14", nDoc: "25490", dataDoc: "2024-11-07", fornitore: "COMUNE DI NONANTOLA", descrizione: "COSAP 2018 - 2019", importo: 177.15 }
+              ]
+            }
           ]
         }
       ],
-      spesePersonali: [],
+      spesePersonali: [
+        { nMov: "728", dataMov: "2025-01-15", unitaId: "3", ruolo: "P", condomino: "Unità 3", descrizione: "POSTALI - VERBALE + PREV. 2024-25", importo: 2.75 }
+      ],
       ripartoDichiarato: [
-        { unitaId: "1", ruolo: "P", nome: "Unità 1", quote: { prop_generali: 334.08, parti_uguali: 172.00, prop_civ44: 166.60, gest_generali: 130.56, scala_civ44: 67.65 }, arr: 0, spPers: 0, totaleUnita: 870.89, saldoPrec: -1872.40, anticipiPagati: 0, saldoFinale: -1001.51 },
-        { unitaId: "2", ruolo: "P", nome: "Unità 2", quote: { prop_generali: 307.98, parti_uguali: 172.00, prop_civ46: 97.20, gest_generali: 120.36, gest_civ46: 170.10, scala_civ46: 295.00 }, arr: 0, spPers: 0, totaleUnita: 1162.64, saldoPrec: 34.30, anticipiPagati: 0, saldoFinale: 1196.94 },
-        { unitaId: "3", ruolo: "P", nome: "Unità 3", quote: { prop_generali: 156.60, parti_uguali: 172.00, prop_civ46: 49.20, gest_generali: 61.20, gest_civ46: 86.10, scala_civ46: 90.00 }, arr: 0, spPers: 0, totaleUnita: 615.10, saldoPrec: 24.20, anticipiPagati: 0, saldoFinale: 639.30 },
-        { unitaId: "4", ruolo: "P", nome: "Unità 4", quote: { prop_generali: 253.17, parti_uguali: 172.00, prop_civ46: 79.20, gest_generali: 98.94, gest_civ46: 138.60, scala_civ46: 312.50 }, arr: 0, spPers: 0, totaleUnita: 1054.41, saldoPrec: 25.09, anticipiPagati: 0, saldoFinale: 1079.50 },
-        { unitaId: "5", ruolo: "P", nome: "Unità 5", quote: { prop_generali: 208.80, parti_uguali: 172.00, prop_civ46: 66.00, gest_generali: 81.60, gest_civ46: 115.50, scala_civ46: 202.50 }, arr: 0, spPers: 0, totaleUnita: 846.40, saldoPrec: 23.71, anticipiPagati: 0, saldoFinale: 870.11 },
-        { unitaId: "6", ruolo: "P", nome: "Unità 6", quote: { prop_generali: 336.69, parti_uguali: 172.00, prop_civ46: 105.00, gest_generali: 131.58, gest_civ46: 183.75, scala_civ46: 567.50 }, arr: 0, spPers: 0, totaleUnita: 1496.52, saldoPrec: 27.01, anticipiPagati: 0, saldoFinale: 1523.53 },
-        { unitaId: "7", ruolo: "P", nome: "Unità 7 (P)", quote: { prop_generali: 261.00, parti_uguali: 172.00, prop_civ46: 81.60 }, arr: 0, spPers: 0, totaleUnita: 514.60, saldoPrec: 76.53, anticipiPagati: 0, saldoFinale: 591.13 },
-        { unitaId: "7", ruolo: "I", nome: "Unità 7 (I)", quote: { gest_generali: 102.00, gest_civ46: 142.80, scala_civ46: 405.00 }, arr: 0, spPers: 0, totaleUnita: 649.80, saldoPrec: -53.78, anticipiPagati: 0, saldoFinale: 596.02 },
-        { unitaId: "8", ruolo: "P", nome: "Unità 8", quote: { prop_generali: 362.79, parti_uguali: 172.00, prop_civ44: 183.40, gest_generali: 141.78, scala_civ44: 82.35 }, arr: 0, spPers: 0, totaleUnita: 942.32, saldoPrec: -928.37, anticipiPagati: 0, saldoFinale: 13.95 },
-        { unitaId: "9", ruolo: "P", nome: "Unità 9", quote: { prop_generali: 93.96, parti_uguali: 172.00, prop_civ46: 29.40, gest_generali: 36.72, gest_civ46: 51.45, scala_civ46: 270.00 }, arr: 0, spPers: 0, totaleUnita: 653.53, saldoPrec: 4.54, anticipiPagati: 0, saldoFinale: 658.07 },
-        { unitaId: "10", ruolo: "P", nome: "Unità 10", quote: { prop_generali: 294.93, parti_uguali: 172.00, prop_civ46: 92.40, gest_generali: 115.26, gest_civ46: 161.70, scala_civ46: 357.50 }, arr: 0, spPers: 0, totaleUnita: 1193.79, saldoPrec: 29.40, anticipiPagati: 0, saldoFinale: 1223.19 }
+        { unitaId: "1", ruolo: "P", nome: "Unità 1", quote: { prop_generali: 264.00, parti_uguali: 171.78, gest_generali: 109.52 }, arr: 0, spPers: 0, totaleUnita: 545.30, saldoPrec: -1872.40, anticipiPagati: 0.00, saldoFinale: -1327.10 },
+        { unitaId: "2", ruolo: "P", nome: "Unità 2", quote: { prop_generali: 243.38, parti_uguali: 171.78, parti_uguali_civ46: 70.12, prop_civ46: 135.23, gest_generali: 100.97, gest_civ46: 260.47, scala_civ46: 270.55 }, arr: 0, spPers: 0, totaleUnita: 1252.50, saldoPrec: 34.30, anticipiPagati: 1196.94, saldoFinale: 89.86 },
+        { unitaId: "3", ruolo: "P", nome: "Unità 3", quote: { prop_generali: 123.75, parti_uguali: 171.78, parti_uguali_civ46: 70.12, prop_civ46: 68.45, gest_generali: 51.34, gest_civ46: 131.84, scala_civ46: 82.54 }, arr: 0.01, spPers: 2.75, totaleUnita: 702.58, saldoPrec: 24.20, anticipiPagati: 639.30, saldoFinale: 87.48 },
+        { unitaId: "4", ruolo: "P", nome: "Unità 4", quote: { prop_generali: 200.06, parti_uguali: 171.78, parti_uguali_civ46: 70.12, prop_civ46: 110.19, gest_generali: 83.00, gest_civ46: 212.23, scala_civ46: 286.60 }, arr: 0.01, spPers: 0, totaleUnita: 1133.99, saldoPrec: 25.09, anticipiPagati: 1079.50, saldoFinale: 79.58 },
+        { unitaId: "5", ruolo: "P", nome: "Unità 5", quote: { prop_generali: 165.00, parti_uguali: 171.78, parti_uguali_civ46: 70.12, prop_civ46: 91.83, gest_generali: 68.45, gest_civ46: 176.86, scala_civ46: 185.72 }, arr: -0.02, spPers: 0, totaleUnita: 929.74, saldoPrec: 23.71, anticipiPagati: 870.11, saldoFinale: 83.34 },
+        { unitaId: "6", ruolo: "P", nome: "Unità 6", quote: { prop_generali: 266.06, parti_uguali: 171.78, parti_uguali_civ46: 70.13, prop_civ46: 146.09, gest_generali: 110.38, gest_civ46: 281.37, scala_civ46: 520.47 }, arr: -0.01, spPers: 0, totaleUnita: 1566.27, saldoPrec: 27.01, anticipiPagati: 1523.53, saldoFinale: 69.75 },
+        { unitaId: "7", ruolo: "P", nome: "Unità 7 (P)", quote: { prop_generali: 172.81, parti_uguali: 171.78, parti_uguali_civ46: 70.12, prop_civ46: 113.53 }, arr: 0, spPers: 0, totaleUnita: 528.24, saldoPrec: 76.53, anticipiPagati: 591.13, saldoFinale: 13.64 },
+        { unitaId: "7", ruolo: "I", nome: "Unità 7 (I)", quote: { prop_generali: 33.44, gest_generali: 85.57, gest_civ46: 218.66, scala_civ46: 371.43 }, arr: 0.01, spPers: 0, totaleUnita: 709.11, saldoPrec: -53.78, anticipiPagati: 596.02, saldoFinale: 59.31 },
+        { unitaId: "8", ruolo: "P", nome: "Unità 8", quote: { prop_generali: 286.69, parti_uguali: 171.78, gest_generali: 118.94 }, arr: -0.01, spPers: 0, totaleUnita: 577.40, saldoPrec: -928.37, anticipiPagati: 13.95, saldoFinale: -364.92 },
+        { unitaId: "9", ruolo: "P", nome: "Unità 9", quote: { prop_generali: 74.25, parti_uguali: 171.78, parti_uguali_civ46: 70.13, prop_civ46: 40.90, gest_generali: 30.80, gest_civ46: 78.78, scala_civ46: 247.62 }, arr: 0.01, spPers: 0, totaleUnita: 714.27, saldoPrec: 4.54, anticipiPagati: 658.07, saldoFinale: 60.74 },
+        { unitaId: "10", ruolo: "P", nome: "Unità 10", quote: { prop_generali: 233.06, parti_uguali: 171.78, parti_uguali_civ46: 70.13, prop_civ46: 128.56, gest_generali: 96.69, gest_civ46: 247.61, scala_civ46: 327.87 }, arr: -0.01, spPers: 0, totaleUnita: 1275.69, saldoPrec: 29.40, anticipiPagati: 1223.19, saldoFinale: 81.90 }
       ],
       totaliRipartoDichiarato: {
-        totaleUnita: 10000.00,
+        totaleUnita: 9935.09,
         saldoPrec: -2609.77,
-        anticipiPagati: 0,
-        saldoFinale: 7390.23
-      },
-      rate: {
-        scadenze: [
-          { numero: 1, data: "2024-10-31", percentuale: 50, nota: "Saldo prec. accorpato a Rata 1" },
-          { numero: 2, data: "2025-03-31", percentuale: 50, nota: "" }
-        ],
-        righe: [
-          { unitaId: "1", ruolo: "P", nome: "Unità 1", totalePreventivo: 870.89, saldoPrec: -1872.40, totaleDovuto: -1001.51, rata1: -1001.51, rata2: 0.00 },
-          { unitaId: "2", ruolo: "P", nome: "Unità 2", totalePreventivo: 1162.64, saldoPrec: 34.30, totaleDovuto: 1196.94, rata1: 615.94, rata2: 581.00 },
-          { unitaId: "3", ruolo: "P", nome: "Unità 3", totalePreventivo: 615.10, saldoPrec: 24.20, totaleDovuto: 639.30, rata1: 331.30, rata2: 308.00 },
-          { unitaId: "4", ruolo: "P", nome: "Unità 4", totalePreventivo: 1054.41, saldoPrec: 25.09, totaleDovuto: 1079.50, rata1: 552.50, rata2: 527.00 },
-          { unitaId: "5", ruolo: "P", nome: "Unità 5", totalePreventivo: 846.40, saldoPrec: 23.71, totaleDovuto: 870.11, rata1: 447.11, rata2: 423.00 },
-          { unitaId: "6", ruolo: "P", nome: "Unità 6", totalePreventivo: 1496.52, saldoPrec: 27.01, totaleDovuto: 1523.53, rata1: 775.53, rata2: 748.00 },
-          { unitaId: "7", ruolo: "P", nome: "Unità 7 (P)", totalePreventivo: 514.60, saldoPrec: 76.53, totaleDovuto: 591.13, rata1: 334.13, rata2: 257.00 },
-          { unitaId: "7", ruolo: "I", nome: "Unità 7 (I)", totalePreventivo: 649.80, saldoPrec: -53.78, totaleDovuto: 596.02, rata1: 271.02, rata2: 325.00 },
-          { unitaId: "8", ruolo: "P", nome: "Unità 8", totalePreventivo: 942.32, saldoPrec: -928.37, totaleDovuto: 13.95, rata1: 0.00, rata2: 13.95 },
-          { unitaId: "9", ruolo: "P", nome: "Unità 9", totalePreventivo: 653.53, saldoPrec: 4.54, totaleDovuto: 658.07, rata1: 331.07, rata2: 327.00 },
-          { unitaId: "10", ruolo: "P", nome: "Unità 10", totalePreventivo: 1193.79, saldoPrec: 29.40, totaleDovuto: 1223.19, rata1: 626.19, rata2: 597.00 }
-        ],
-        totali: { totalePreventivo: 10000.00, saldoPrec: -2609.77, totaleDovuto: 7390.23, rata1: 3283.28, rata2: 4106.95 }
+        anticipiPagati: 8391.74,
+        saldoFinale: -1066.42
       },
       bilancioPatrimoniale: null
     },

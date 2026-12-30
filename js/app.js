@@ -3,7 +3,7 @@
  * Build Pubblica GDPR Anonimizzata con sblocco Area Condòmini (AES-256-CBC / PBKDF2)
  */
 (function () {
-  const STORAGE_DATA_KEY = "condocheck_terminal_data_v6";
+  const STORAGE_DATA_KEY = "condocheck_terminal_data_v7";
   const STORAGE_PREFS_KEY = "condocheck_terminal_prefs_v2";
 
   let appData = null;
@@ -1562,7 +1562,7 @@
             const raw = e.tipo === "consuntivo" ? Number(v.consuntivo || 0) : Number(v.preventivo || 0);
             sumVal += raw * mult;
 
-            if (e.tipo === "consuntivo" && e.anno !== "2023-2024" && Number(v.preventivo || 0) > 0 && v.consuntivo !== null) {
+            if (e.tipo === "consuntivo" && Number(v.preventivo || 0) > 0 && v.consuntivo !== null) {
               sumPrev += Number(v.preventivo || 0) * mult;
               sumCons += Number(v.consuntivo || 0) * mult;
               hasConsVsPrev = true;
