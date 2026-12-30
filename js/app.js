@@ -1846,6 +1846,9 @@
             </tfoot>
           </table>
         </div>
+        <div style="margin-top:12px;padding:10px 13px;background:#eff6ff;border-left:3px solid var(--primary);border-radius:6px;font-size:12.5px;line-height:1.55;color:var(--text)">
+          <strong>Nota storica (storno 2019–2023):</strong> nel <strong>2021-2022</strong>, <em>Pulizia scala</em> (1.365,18 €) e <em>Manutenzione verde</em> (488,00 €) erano state addebitate in <strong>SPESE GENERALI DI GESTIONE</strong> (2.794,18 €), facendole pagare anche al Civ. 44. Nell'assemblea del <strong>20/09/2023 (Punto 1)</strong> i proprietari del Civ. 44 hanno contestato l'addebito e l'assemblea ha deliberato lo <strong>storno retroattivo (2019–2023)</strong>: per questo nel <strong>2022-2023</strong> compaiono un credito di <strong>-1.246,14 €</strong> su <em>Spese Gestione Civ. 44</em> e il corrispondente riaddebito su <em>Spese Gestione Civ. 46</em> (3.158,72 €); da allora Pulizia scala e Manutenzione verde gravano esclusivamente sul Civ. 46.
+        </div>
       </div>
 
       <div class="card">
