@@ -1631,6 +1631,17 @@
     const unitsVis = getFilteredUnits();
     const civIds = getFilteredUnitIds();
     const lastTwo = sorted.length >= 2 ? [sorted[sorted.length - 2], sorted[sorted.length - 1]] : null;
+    const firstLast = sorted.length >= 3 ? [sorted[0], sorted[sorted.length - 1]] : null;
+    function shortAnno(a) {
+      const p = String(a || "").split("-");
+      return p.length === 2 ? `${p[0].slice(2)}/${p[1].slice(2)}` : a;
+    }
+    function deltaCellHtml(vPrev, vCurr) {
+      const diff = CondoAudit.round2(vCurr - vPrev);
+      const pct = vPrev > 0 ? ((diff / vPrev) * 100).toFixed(1) : null;
+      const cls = diff > 0 ? "text-err" : (diff < 0 ? "text-ok" : "text-muted");
+      return `<td class="num ${cls}">${fmtSigned(diff)}${pct !== null ? ` <span style="font-size:11px">(${Number(pct) > 0 ? "+" : ""}${pct}%)</span>` : ""}</td>`;
+    }
     const scopeTitle = state.unitaId !== "ALL"
       ? `— Unità ${esc(state.unitaId)}`
       : (state.civico !== "ALL" ? `— Civ. ${esc(state.civico)}` : "— Totale Condominio");
@@ -1787,7 +1798,8 @@
               <tr>
                 <th>Categoria / Tabella</th>
                 ${sorted.map(e => `<th class="num">${esc(e.anno)}<br><span style="font-weight:400;text-transform:none">${e.tipo === "consuntivo" ? "Consuntivo" : "Preventivo"}</span></th>`).join("")}
-                ${lastTwo ? `<th class="num">Variazione<br><span style="font-weight:400;text-transform:none">ultimo periodo</span></th>` : ""}
+                ${lastTwo ? `<th class="num">Δ ${esc(shortAnno(lastTwo[0].anno))} → ${esc(shortAnno(lastTwo[1].anno))}<br><span style="font-weight:400;text-transform:none">ultimo anno</span></th>` : ""}
+                ${firstLast ? `<th class="num">Δ ${esc(shortAnno(firstLast[0].anno))} → ${esc(shortAnno(firstLast[1].anno))}<br><span style="font-weight:400;text-transform:none">intero periodo</span></th>` : ""}
               </tr>
             </thead>
             <tbody>
@@ -1804,21 +1816,14 @@
                   })() : 1;
                   return CondoAudit.round2(raw * mult);
                 });
-                let varCell = "";
-                if (lastTwo) {
-                  const vPrev = vals[vals.length - 2];
-                  const vCurr = vals[vals.length - 1];
-                  const diff = CondoAudit.round2(vCurr - vPrev);
-                  const pct = vPrev > 0 ? ((diff / vPrev) * 100).toFixed(1) : null;
-                  varCell = `<td class="num ${diff > 0 ? "text-err" : (diff < 0 ? "text-ok" : "text-muted")}">
-                    ${fmtSigned(diff)}${pct !== null ? ` <span style="font-size:11px">(${Number(pct) > 0 ? "+" : ""}${pct}%)</span>` : ""}
-                  </td>`;
-                }
+                const varLastCell = lastTwo ? deltaCellHtml(vals[vals.length - 2], vals[vals.length - 1]) : "";
+                const varTotCell = firstLast ? deltaCellHtml(vals[0], vals[vals.length - 1]) : "";
                 return `
                   <tr>
                     <td><strong>${esc(t.nome)}</strong></td>
                     ${vals.map(v => `<td class="num ${v < 0 ? "text-ok" : ""}">${v !== 0 ? fmt(v) : "—"}</td>`).join("")}
-                    ${varCell}
+                    ${varLastCell}
+                    ${varTotCell}
                   </tr>
                 `;
               }).join("")}
@@ -1833,16 +1838,15 @@
                   }
                   return `<td class="num">${fmt(e.tipo === "consuntivo" ? e.totaleConsuntivo : e.totalePreventivo)}</td>`;
                 }).join("")}
-                ${lastTwo ? (() => {
+                ${(() => {
                   const calcTot = (e) => state.civico !== "ALL"
                     ? CondoAudit.sum((e.ripartoDichiarato || []).filter(r => civIds.has(r.unitaId)).map(r => r.totaleUnita))
                     : (e.tipo === "consuntivo" ? e.totaleConsuntivo : e.totalePreventivo);
-                  const v1 = calcTot(lastTwo[0]);
-                  const v2 = calcTot(lastTwo[1]);
-                  const d = CondoAudit.round2(v2 - v1);
-                  const p = v1 > 0 ? ((d / v1) * 100).toFixed(1) : "0.0";
-                  return `<td class="num">${fmtSigned(d)} (${Number(p) > 0 ? "+" : ""}${p}%)</td>`;
-                })() : ""}
+                  let html = "";
+                  if (lastTwo) html += deltaCellHtml(calcTot(lastTwo[0]), calcTot(lastTwo[1]));
+                  if (firstLast) html += deltaCellHtml(calcTot(firstLast[0]), calcTot(firstLast[1]));
+                  return html;
+                })()}
               </tr>
             </tfoot>
           </table>
@@ -1863,7 +1867,8 @@
                 <th>Unità</th>
                 <th>Condomino</th>
                 ${sorted.map(e => `<th class="num">${esc(e.anno)} (${e.tipo === "consuntivo" ? "Cons." : "Prev."})</th>`).join("")}
-                ${lastTwo ? `<th class="num">Delta Ultimo</th>` : ""}
+                ${lastTwo ? `<th class="num">Δ ${esc(shortAnno(lastTwo[0].anno))} → ${esc(shortAnno(lastTwo[1].anno))}</th>` : ""}
+                ${firstLast ? `<th class="num">Δ ${esc(shortAnno(firstLast[0].anno))} → ${esc(shortAnno(firstLast[1].anno))}</th>` : ""}
               </tr>
             </thead>
             <tbody>
@@ -1872,13 +1877,13 @@
                   const rows = (e.ripartoDichiarato || []).filter(r => r.unitaId === u.id);
                   return CondoAudit.sum(rows.map(r => r.totaleUnita));
                 });
-                const d = lastTwo ? CondoAudit.round2(vals[vals.length - 1] - vals[vals.length - 2]) : 0;
                 return `
                   <tr class="${u.id === state.unitaId ? "row-highlight" : ""}">
                     <td><strong>${esc(u.codice)}</strong></td>
                     <td>${esc(displayName(u.id, "P", u.proprietario))}</td>
                     ${vals.map(v => `<td class="num">${fmt(v)}</td>`).join("")}
-                    ${lastTwo ? `<td class="num ${d > 0 ? "text-err" : "text-ok"}">${fmtSigned(d)}</td>` : ""}
+                    ${lastTwo ? deltaCellHtml(vals[vals.length - 2], vals[vals.length - 1]) : ""}
+                    ${firstLast ? deltaCellHtml(vals[0], vals[vals.length - 1]) : ""}
                   </tr>
                 `;
               }).join("")}
